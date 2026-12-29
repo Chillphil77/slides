@@ -6,7 +6,7 @@ const cache = new Map(); export const progress = { n: 0, d: 0, cb: null };
 const track = p => { progress.n++; progress.cb?.(); return p.finally(() => { progress.d++; progress.cb?.(); }); };
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, track(f()).catch(e => { cache.delete(k); throw e; })); return cache.get(k); };
 export const drop = pre => { for (const k of [...cache.keys()]) if (k.startsWith(pre)) cache.delete(k); };
-export async function getBuf(u) { for (let i = 0; ; i++) { try { const r = await fetch(BASE + u); if (!r.ok) throw Error(u + ' ' + r.status); return await r.arrayBuffer(); } catch (e) { if (i > 2) throw e; await new Promise(r => setTimeout(r, 500 * (i + 1))); } } }
+export async function getBuf(u) { for (let i = 0; ; i++) { const bin = /\.(msh|wld|hdr)$/.test(u); try { const r = await fetch(BASE + u + (bin ? '.json' : '')); if (!r.ok) throw Error(u + ' ' + r.status); if (!bin) return await r.arrayBuffer(); const s = atob(await r.json()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; } catch (e) { if (i > 2) throw e; await new Promise(r => setTimeout(r, 500 * (i + 1))); } } }
 // .msh/.wld container: 'MSH1' + u32 header length + JSON + meshopt chunks
 export const mesh = u => once(u, async () => {
   const [b] = await Promise.all([getBuf(u), M.ready]); const n = new DataView(b).getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), o = 8 + n;
