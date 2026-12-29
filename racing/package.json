@@ -1,0 +1,1 @@
+{"name":"meridian-racing","private":true,"type":"module","scripts":{"build":"esbuild src/main.js --bundle --minify --format=esm --target=es2021 --outfile=game.js --legal-comments=none && cp src/style.css style.css"},"dependencies":{"meshoptimizer":"1.3.0","three":"0.188.0"},"devDependencies":{"esbuild":"0.28.2"}}
