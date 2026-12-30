@@ -3,7 +3,7 @@ import { t } from './text.js';
 const own = () => /(^|\.)philippjeker\.com$|\.vercel\.app$/.test(location.hostname) || location.hostname == 'localhost' && location.hash == '#own';
 const dev = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || /Mac/.test(u) && navigator.maxTouchPoints > 1 ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : 'PC'; };
 export function web(g) { if (!own()) return; const S = g.save; if (!/^[a-z0-9]{16,24}$/.test(S.pid || '')) { const a = crypto.getRandomValues(new Uint8Array(20)); S.pid = [...a].map(v => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join(''); g.persist(); }
-  const c = document.getElementById('cnt'); if (c) c.hidden = false; g.web = new Web(g); }
+  const c = document.getElementById('cnote'); if (c) c.hidden = false; g.web = new Web(g); }
 class Web {
   constructor(g) { this.g = g; this.n = 0; this.all = 0; this.st = ''; let q = []; try { q = JSON.parse(localStorage.mq || '[]'); } catch { } this.q = q; this.send({ t: 'open' }); addEventListener('online', () => this.flush()); this.mt = 0; setInterval(() => { if (document.hidden || !['race', 'intro', 'replay'].includes(g.state)) return; if (++this.mt >= 5) { this.send({ t: 'time', min: 5 }); this.mt = 0; } }, 60000);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => { this.sw = r; setTimeout(() => this.offline(g.save.opt.offline ?? 1), 6000); }).catch(() => { }); }
