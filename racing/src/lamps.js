@@ -25,3 +25,7 @@ T.ShaderChunk.lights_pars_begin = T.ShaderChunk.lights_pars_begin.replace('vec3 
 			}
 			return;
 		}`);
+// film-like shoulder on strong direct light: surfaces close to the headlamps keep their colour instead of burning out to white
+T.ShaderChunk.lights_fragment_end += `
+{ vec3 kD=reflectedLight.directDiffuse; float kA=max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.004),kE=max(kD.r,max(kD.g,kD.b))/kA,kX=max(kE-2.4,0.); reflectedLight.directDiffuse=kD*((min(kE,2.4)+kX/(1.+kX*.9))/max(kE,.001)); }
+`;
