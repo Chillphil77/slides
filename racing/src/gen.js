@@ -1,32 +1,32 @@
 // Procedural open worlds: rural Thailand, the city of 2099 and the freestyle airfield. Pure data, no rendering.
-const cl = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2;
+export const cl = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2;
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const h2 = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
 export const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return mix(mix(h2(i, j), h2(i + 1, j), a), mix(h2(i, j + 1), h2(i + 1, j + 1), a), b); };
-const fbm = (x, y) => vn(x, y) * .55 + vn(x * 2.1 + 9, y * 2.1) * .28 + vn(x * 4.3, y * 4.3 + 5) * .17;
-const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = cl(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
-const polyD = (x, z, P) => { let d = 1e9; for (let i = 1; i < P.length; i++) d = Math.min(d, segD(x, z, P[i - 1], P[i])); return d; };
+export const fbm = (x, y) => vn(x, y) * .55 + vn(x * 2.1 + 9, y * 2.1) * .28 + vn(x * 4.3, y * 4.3 + 5) * .17;
+export const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = cl(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+export const polyD = (x, z, P) => { let d = 1e9; for (let i = 1; i < P.length; i++) d = Math.min(d, segD(x, z, P[i - 1], P[i])); return d; };
 // Catmull-Rom through control points, resampled every `st` metres
 function spline(C, st) { const P = [], n = C.length; const g = i => C[cl(i, 0, n - 1)]; for (let i = 0; i < n - 1; i++) { const a = i ? g(i - 1) : [2 * C[0][0] - C[1][0], 2 * C[0][1] - C[1][1]], b = g(i), c = g(i + 1), d = i < n - 2 ? g(i + 2) : [2 * c[0] - b[0], 2 * c[1] - b[1]]; const L = Math.hypot(c[0] - b[0], c[1] - b[1]), m = Math.max(2, Math.ceil(L / st)); for (let k = i ? 1 : 0; k <= m; k++) { const t = k / m, t2 = t * t, t3 = t2 * t; P.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3))); } } return P; }
 
 // Road network shared by terrain, distance field and traffic
-class Net {
+export class Net {
   constructor() { this.N = []; this.id = {}; this.E = []; this.names = []; }
   node(k, x, z, c = -1, a = 0) { this.id[k] = this.N.length; this.N.push({ x, z, c, a, k }); }
   road(a, b, o, mid = []) { const A = this.N[this.id[a]], B = this.N[this.id[b]]; const e = { a: this.id[a], b: this.id[b], hw: 3, cs: 2, ow: 0, ln: 2, sa: 0, sb: 0, ta: 5, tb: 5, ...o }; e.P = spline([[A.x, A.z], ...mid, [B.x, B.z]], o.st || 4); if (e.name) { let i = this.names.indexOf(e.name); if (i < 0) { i = this.names.length; this.names.push(e.name); } e.nm = i; } else e.nm = -1; this.E.push(e); return e; }
   bins() { const nd = new Float32Array(this.N.length * 4), ed = [], pt = []; this.N.forEach((n, i) => nd.set([n.x, n.z, n.c, n.a], i * 4)); for (const e of this.E) { ed.push(e.a, e.b, pt.length / 2, e.P.length, e.hw, e.ln, e.ow, e.nm, e.cs, e.sa, e.sb, e.ta, e.tb); for (const p of e.P) pt.push(p[0], p[1]); } return { nd, ed: new Float32Array(ed), pt: new Float32Array(pt) }; }
 }
 // distance fields: r road edge (>0 off road), g free space (>0), b half width of the nearest road
-class Field {
+export class Field {
   constructor(ext, n, m = n) { this.ext = ext; this.n = n; this.m = m; this.kx = n / ext[2]; this.kz = m / ext[3]; this.R = new Float32Array(n * m).fill(11); this.F = new Float32Array(n * m).fill(11); this.W = new Uint8Array(n * m); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const e = Math.min(i, j, n - 1 - i, m - 1 - j) / this.kx - 7; if (e < 11) this.F[j * n + i] = e; } }
   box(x0, z0, x1, z1, f) { const { ext, kx, kz, n, m } = this; const i0 = Math.max(0, (x0 - ext[0]) * kx | 0), i1 = Math.min(n - 1, (x1 - ext[0]) * kx + 1 | 0), j0 = Math.max(0, (z0 - ext[1]) * kz | 0), j1 = Math.min(m - 1, (z1 - ext[1]) * kz + 1 | 0); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f(j * n + i, (i + .5) / kx + ext[0], (j + .5) / kz + ext[1]); }
-  road(P, hw) { const r = hw + 11; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; this.box(Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, (k, x, z) => { const d = segD(x, z, a, b) - hw; if (d < this.R[k]) { this.R[k] = d; this.W[k] = Math.min(255, hw * 20); } }); } }
-  disc(x, z, r, hw = r) { this.box(x - r - 11, z - r - 11, x + r + 11, z + r + 11, (k, px, pz) => { const d = Math.hypot(px - x, pz - z) - r; if (d < this.R[k]) { this.R[k] = d; this.W[k] = Math.min(255, hw * 20); } }); }
+  road(P, hw, tg = 1) { const r = hw + 11; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; this.box(Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, (k, x, z) => { const d = segD(x, z, a, b) - hw; if (d < this.R[k]) { this.R[k] = d; this.W[k] = Math.min(255, hw * 20); if (this.T) this.T[k] = tg; } }); } }
+  disc(x, z, r, hw = r, tg = 1) { this.box(x - r - 11, z - r - 11, x + r + 11, z + r + 11, (k, px, pz) => { const d = Math.hypot(px - x, pz - z) - r; if (d < this.R[k]) { this.R[k] = d; this.W[k] = Math.min(255, hw * 20); if (this.T) this.T[k] = tg; } }); }
   solid(x, z, a, hx, hz) { const s = Math.sin(a), c = Math.cos(a), r = Math.hypot(hx, hz) + 11; this.box(x - r, z - r, x + r, z + r, (k, px, pz) => { const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hx, w = Math.abs(dx * s + dz * c) - hz, d = u > 0 || w > 0 ? Math.hypot(Math.max(u, 0), Math.max(w, 0)) : Math.max(u, w); if (d < this.F[k]) this.F[k] = d; }); }
   at(A, x, z) { const i = cl((x - this.ext[0]) * this.kx | 0, 0, this.n - 1), j = cl((z - this.ext[1]) * this.kz | 0, 0, this.m - 1); return A[j * this.n + i]; }
-  data() { const N = this.n * this.m, d = new Uint8Array(N * 4), q = v => cl(Math.round(v * 12 + 128), 0, 255); for (let i = 0; i < N; i++) { d[i * 4] = q(this.R[i]); d[i * 4 + 1] = q(this.F[i]); d[i * 4 + 2] = this.W[i]; d[i * 4 + 3] = 255; } return d; }
+  data() { const N = this.n * this.m, d = new Uint8Array(N * 4), q = v => cl(Math.round(v * 12 + 128), 0, 255); for (let i = 0; i < N; i++) { d[i * 4] = q(this.R[i]); d[i * 4 + 1] = q(this.F[i]); d[i * 4 + 2] = this.W[i]; d[i * 4 + 3] = this.T ? this.T[i] * 255 : 255; } return d; }
 }
-const heights = (g, f) => { const H = new Uint16Array(g.nx * g.nz); for (let j = 0; j < g.nz; j++) for (let i = 0; i < g.nx; i++) H[j * g.nx + i] = cl(Math.round((f(g.x0 + i * g.res, g.z0 + j * g.res, i, j) + 20) * 64), 0, 65535); return H; };
+export const heights = (g, f) => { const H = new Uint16Array(g.nx * g.nz); for (let j = 0; j < g.nz; j++) for (let i = 0; i < g.nx; i++) H[j * g.nx + i] = cl(Math.round((f(g.x0 + i * g.res, g.z0 + j * g.res, i, j) + 20) * 64), 0, 65535); return H; };
 
 // ================= Thailand
 export const RIVER = [[318, -760], [372, -560], [392, -400], [356, -180], [374, 0], [340, 160], [306, 330], [372, 520], [350, 760]], WL = 1.0;

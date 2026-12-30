@@ -1,12 +1,13 @@
 // Road dressing: one ribbon per street, drawn as a multiply layer over the lit road. Edge lines, centre lines, polished wheel tracks, repairs, cracks, covers and litter are computed in the shader.
 import * as T from 'three'; import { tex } from './load.js'; import { NOISE } from './world.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x;
-export async function lanes(W) {
-  const id = W.id, tr = W.traffic, t = W.track, thai = id == 'thai' || id == 'africa', lod = W.q.lod; if (!tr?.G.E.length || id == 'neo' || id == 'arena') return;
+export async function lanes(W) { if (W.id == 'safrica') { await run(W, true, e => e.cs < 4); return run(W, false, e => e.cs >= 4); } return run(W, W.id == 'thai'); }
+async function run(W, thai, ok) {
+  const id = W.id, tr = W.traffic, t = W.track, lod = W.q.lod; if (!tr?.G.E.length || id == 'neo' || id == 'arena') return;
   const [dec, road] = thai ? [null, null] : await Promise.all([tex('tex/r_decal.webp', { srgb: true }), tex('tex/r_road.webp', { srgb: true, repeat: true })]); if (dec) { dec.anisotropy = lod ? 2 : 8; road.anisotropy = lod ? 2 : 8; }
   const CH = new Map(), yel = id == 'nyc' ? 1 : 0;
-  for (const e of tr.G.E) { if (e.w < 1.6) continue; const w = e.w, a = e.ta + (e.sa ? .3 : 0), b = e.L - e.tb - (e.sb ? .3 : 0); if (b - a < 3) continue; const n = e.ow ? e.ln : Math.max(1, e.ln >> 1);
-    const has = !e.ow && w >= 3.3 && e.cs >= 1 && !(id == 'zurich' && e.cs <= 2) && !thai, k = e.ow ? 0 : has ? 0 : w >= 2.5 && e.cs >= 1 ? 1 : 0; // centre line still missing?
+  for (const e of tr.G.E) { if (e.w < 1.6 || ok && !ok(e)) continue; const w = e.w, a = e.ta + (e.sa ? .3 : 0), b = e.L - e.tb - (e.sb ? .3 : 0); if (b - a < 3) continue; const n = e.ow ? e.ln : Math.max(1, e.ln >> 1);
+    const has = !e.ow && w >= 3.3 && e.cs >= 1 && !(id == 'zurich' && e.cs <= 2) && !thai && id != 'safrica', k = e.ow ? 0 : has ? 0 : w >= 2.5 && e.cs >= 1 ? 1 : 0; // centre line still missing?
     const S = [a]; for (const p of e.P) if (p[2] > a + .4 && p[2] < b - .4) S.push(p[2]); S.push(b); const Q = []; for (let i = 0; i < S.length - 1; i++) { const m = Math.max(1, Math.ceil((S[i + 1] - S[i]) / 7)); for (let j = 0; j < m; j++) Q.push(S[i] + (S[i + 1] - S[i]) * j / m); } Q.push(b);
     let cur = null; for (let i = 0; i < Q.length; i++) { const o = tr.at(e, Q[i]), p = tr.at(e, Math.max(0, Q[i] - .8)), q = tr.at(e, Math.min(e.L, Q[i] + .8)); let tx = p.tx + q.tx, tz = p.tz + q.tz; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; const key = Math.floor(o.x / 260) * 997 + Math.floor(o.z / 260); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], u: [], v: [], h: [], i: [] });
       const put = c => { for (const s of [-1, 1]) { const x = o.x - tz * w * s, z = o.z + tx * w * s; c.p.push(x, t.tri(x, z) + .02, z); c.u.push(w * s, Q[i], w, e.i % 251); c.h.push(cl((t.sd(x, z, 0) + 1.5) / .9, 0, 1)); c.v.push(n, e.ow ? 1 : 0, k * (1 + yel), e.cs); } return c.p.length / 3 - 2; };
