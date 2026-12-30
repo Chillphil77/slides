@@ -1,0 +1,11 @@
+// Running commercials for the big screens: six spots share one small muted video, every screen shows one of them and changes over from time to time.
+import * as T from 'three'; import { BASE } from './load.js';
+const U = { uAd: { value: null }, uAo: { value: 0 }, uAt: { value: 0 } }; let v = null, want = 0, sc = null;
+const kick = () => { if (!want || !v || document.hidden) return; const p = v.play(); if (p) p.catch(() => { }); };
+export const ads = { U, async play(scale = 1) { want = 1; if (!v) { v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.src = BASE + 'vid/ads.mp4'; const t = new T.VideoTexture(v); t.colorSpace = T.NoColorSpace; t.minFilter = t.magFilter = T.LinearFilter; t.generateMipmaps = false; U.uAd.value = t; for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, () => { if (v.paused) kick(); }, { passive: true }); document.addEventListener('visibilitychange', () => document.hidden ? v.pause() : kick()); } kick(); },
+  stop() { want = 0; U.uAo.value = 0; v?.pause(); },
+  step(dt) { U.uAt.value += dt; if (want && v && v.readyState > 2 && !v.paused && v.currentTime > 0) U.uAo.value = Math.min(1, U.uAo.value + dt * 2); } };
+// GLSL: ad(uv 0..1 with y up, seed, aspect of the screen) -> linear colour; led(uv, size in metres) adds the pixel grid close by
+export const ADGL = `uniform sampler2D uAd; uniform float uAo,uAt; vec3 adTx(vec2 q,vec2 o){ q=clamp(q,vec2(.004,.007),vec2(.996,.993)); return texture2D(uAd,(o+q)/vec2(3.,2.)).rgb; }
+  vec3 ad(vec2 u,float s,float as){ float n=mod(floor(uAt/10.1+fract(s*.137)*7.)+floor(s*5.3),6.); if(as<1.&&(n==2.||n==5.)) n-=1.; vec2 o=vec2(mod(n,3.),1.-floor(n/3.+.001)); vec2 q=u; if(as<1.7) q.x=.5+(u.x-.5)*as/1.7778; else q.y=.5+(u.y-.5)*1.7778/as; vec2 a=dFdx(q)*.3,b=dFdy(q)*.3; vec3 c=(adTx(q+a+b,o)+adTx(q+a-b,o)+adTx(q-a+b,o)+adTx(q-a-b,o))*.25; return pow(c,vec3(2.2)); }
+  float led(vec2 u,vec2 sz){ vec2 p=u*sz/.036; float w=max(fwidth(p.x),fwidth(p.y)); float k=smoothstep(.7,.25,w); vec2 f=abs(fract(p)-.5); return mix(1.,1.38*smoothstep(.56,.26,max(f.x,f.y)),k); }`;
