@@ -7,7 +7,9 @@ const track = p => { progress.n++; progress.cb?.(); return p.finally(() => { pro
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, track(f()).catch(e => { cache.delete(k); throw e; })); return cache.get(k); };
 export const drop = pre => { for (const k of [...cache.keys()]) if (k.startsWith(pre)) cache.delete(k); };
 const b64 = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer; s = atob(s); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; };
-const raw = async (u, o) => { const bin = /\.(msh|wld|hdr)$/.test(u), r = await fetch(BASE + u + (bin ? '.json' : ''), o); if (!r.ok) throw Error(u + ' ' + r.status); return bin ? b64(await r.json()) : r.arrayBuffer(); };
+// the short voice clips of one speaker share a file
+const PAK = new Map(), pak = (k, n) => { let p = PAK.get(k); if (!p) { p = fetch(BASE + 'snd/' + k + '.pak.json').then(r => { if (!r.ok) throw Error(k + ' ' + r.status); return r.json(); }); p.catch(() => PAK.delete(k)); PAK.set(k, p); } return p.then(d => { if (!d[n]) throw Error(k + ' ' + n); return b64(d[n]); }); };
+const raw = async (u, o) => { const v = /^snd\/(pol_[a-z]+|en)_(\w+)\.mp3$/.exec(u); if (v) return pak(v[1], v[2]); const bin = /\.(msh|wld|hdr)$/.test(u), r = await fetch(BASE + u + (bin ? '.json' : ''), o); if (!r.ok) throw Error(u + ' ' + r.status); return bin ? b64(await r.json()) : r.arrayBuffer(); };
 // files fetched ahead of time while the menu is open; each is handed over once
 const AH = new Map(); let AQ = [], an = 0;
 const pump = () => { while (an < 5 && AQ.length) { const u = AQ.shift(), e = AH.get(u); if (!e || e.p) continue; an++; e.c = new AbortController(); e.p = raw(u, { signal: e.c.signal }).catch(() => null).finally(() => { an--; pump(); }); } };
