@@ -12,7 +12,7 @@ export const mesh = u => once(u, async () => {
   const [b] = await Promise.all([getBuf(u), M.ready]); const n = new DataView(b).getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), o = 8 + n;
   const dec = (c, s, d, f) => { const t = new Uint8Array(c * s); M[f](t, c, s, new Uint8Array(b, o + d[0], d[1])); return t; };
   for (const p of H.parts) { p.vb = dec(p.nv, p.stride, p.v, 'decodeVertexBuffer'); p.ib = new Uint32Array(dec(p.ni, 4, p.i, 'decodeIndexBuffer').buffer); if (p.nv < 65536) p.ib = new Uint16Array(p.ib); }
-  for (const k in H.bins || {}) { const x = H.bins[k]; if (!x.n) { H.bins[k] = new Float32Array(0); continue; } const t = dec(x.cnt, 4, x.d, 'decodeVertexBuffer'); H.bins[k] = x.t == 'u2' ? new Uint16Array(t.buffer, 0, x.n) : new Float32Array(t.buffer, 0, x.n); }
+  for (const k in H.bins || {}) { const x = H.bins[k]; if (!x.n) { H.bins[k] = new Float32Array(0); continue; } const t = dec(x.cnt, 4, x.d, 'decodeVertexBuffer'); H.bins[k] = x.t == 'u1' ? new Uint8Array(t.buffer, 0, x.n) : x.t == 'u2' ? new Uint16Array(t.buffer, 0, x.n) : new Float32Array(t.buffer, 0, x.n); }
   return H; });
 export const image = u => once('i:' + u, async () => { const b = await getBuf(u); const bl = new Blob([b], { type: 'image/webp' });
   try { return await createImageBitmap(bl, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { const i = new Image(); i.src = URL.createObjectURL(bl); await i.decode(); return i; } });
