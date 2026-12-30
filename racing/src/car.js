@@ -51,7 +51,7 @@ export class Car {
     mat.customProgramCacheKey = () => 'car' ;
     const bp = D.P[lod ? 'body1' : 'body'], bg = D.g[lod ? 'body1' : 'body']; u.uLo.value.set(...bp.lo); u.uSc.value = bp.sc;
     const add = (g, p, m, par) => { const x = new T.Mesh(g, m); x.position.set(...p.lo); x.scale.setScalar(p.sc); x.castShadow = true; x.receiveShadow = true; par.add(x); return x; };
-    this.bodyMesh = add(bg, bp, mat, this.body); this.bodyMesh.castShadow = false; const sh = add(D.g.body2, D.P.body2, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), this.body); sh.receiveShadow = false; sh.castShadow = true;
+    this.bodyMesh = add(bg, bp, mat, this.body); this.bodyMesh.castShadow = false; const sh = this.shMesh = add(D.g.body2, D.P.body2, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), this.body); sh.receiveShadow = false; sh.castShadow = true;
     // wheels
     const wmat = this.wmat = new T.MeshStandardMaterial({ map: D.t.w, roughnessMap: D.t.wm, metalnessMap: D.t.wm, normalMap: D.t.wn, metalness: 1, roughness: 1, side: T.DoubleSide }); this.wu = { uRim: { value: new T.Color(0, 0, 0) }, uRk: { value: 0 }, uSpin: { value: 0 } };
     wmat.onBeforeCompile = s => { litUniforms(s); Object.assign(s.uniforms, this.wu); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
