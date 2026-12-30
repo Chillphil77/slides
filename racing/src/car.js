@@ -22,9 +22,10 @@ export const LITPARS = `uniform sampler2D uLM; uniform vec4 uLA; uniform float u
   vec3 lampLight(vec3 w,vec3 n){ vec3 pv=polLight(w,n); vec2 q=(w.xz-uLA.xy)*uLA.zw; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) return pv; vec3 c=texture2D(uLM,q).rgb; c*=c; c=mix(vec3(dot(c,vec3(.3,.55,.15)))*vec3(1.1,.98,.82),c,.62); return pv+c*2.*uLK*(.45+.55*max(n.y,0.)); }`;
 export const litUniforms = s => { s.uniforms.uLM = lit.light; s.uniforms.uLA = lit.area; s.uniforms.uLK = lit.amt; s.uniforms.uPL = pl.p; s.uniforms.uPC = pl.c; };
 export const carQ = { hi: 0 };
-export async function loadCar(id, { lod = 0, hi = carQ.hi } = {}) { const h = hi && !lod ? '_h' : '';
+export const freeCar = D => { if (!D || D.x) return; D.x = 1; for (const k in D.t) D.t[k].dispose(); for (const k in D.g) D.g[k].dispose(); };
+export async function loadCar(id, { lod = 0, hi = carQ.hi, half } = {}) { const h = hi && !lod ? '_h' : '';
   const H = await mesh(`car/${id}.msh`), P = Object.fromEntries(H.parts.map(p => [p.name, p])), o = { srgb: true };
-  const [b, bm, bn, w, wm, wn] = await Promise.all([tex(`car/${id}_body${h}.webp`, o), tex(`car/${id}_body_m.webp`), tex(`car/${id}_body_n${h}.webp`), tex(`car/${id}_wheel.webp`, o), tex(`car/${id}_wheel_m.webp`), tex(`car/${id}_wheel_n.webp`)]);
+  if (half) o.half = 1; const [b, bm, bn, w, wm, wn] = await Promise.all([tex(`car/${id}_body${h}.webp`, o), tex(`car/${id}_body_m.webp`), tex(`car/${id}_body_n${h}.webp`), tex(`car/${id}_wheel.webp`, o), tex(`car/${id}_wheel_m.webp`), tex(`car/${id}_wheel_n.webp`)]);
   return { id, meta: H.meta, P, t: { b, bm, bn, w, wm, wn }, g: Object.fromEntries(H.parts.map(p => [p.name, geo(p)])) };
 }
 const V3 = (a = [0, 0, 0]) => new T.Vector3(...a);

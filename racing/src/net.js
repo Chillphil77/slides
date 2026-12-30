@@ -1,7 +1,7 @@
 // Two (up to four) people in the same race or world, each on their own device. Transport: the page's `room` capability
 // (whoever has the page open now). Everything travels as presence: absolute state, nothing is stored.
 // The host picks the race and drives the AI cars; every player simulates only the own car and sees the others by dead reckoning.
-import * as T from 'three'; import { CARS, tune, Driver } from './sim.js'; import { PAINT, Car } from './car.js'; import { loadCar } from './car.js'; import { t } from './text.js';
+import * as T from 'three'; import { CARS, tune, Driver } from './sim.js'; import { PAINT, Car } from './car.js'; import { loadCar, freeCar } from './car.js'; import { t } from './text.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), num = (x, d = 0) => Number.isFinite(x) ? x : d, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, now = () => performance.now();
 const MAX = 4, LAT = 60, hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, W = ['monaco', 'nyc', 'tokyo', 'furka', 'bigsur', 'c_zurich', 'c_nyc', 'c_tokyo', 'c_thai', 'c_neo', 'c_arena'], TD = ['morning', 'noon', 'golden', 'dusk', 'night', 'rain'];
 const clean = (s, n = 14) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, n) || '?';
@@ -44,7 +44,7 @@ export class Net {
   mk(p, D, slot) { const i = this.pi(p), s = tune(CARS.find(c => c.id == i.c)), e = this.g.addCar(s, D, { color: i.col, finish: i.fin, rimColor: i.rim }, slot, i.n); e.net = p.peer; e.key = [i.c, i.col, i.fin, i.rim, i.n].join(); e.v.auto = false; e.nt = 1; return e; }
   ids() { const r = this.others().filter(p => this.game.gr.includes(p.peer)); return r.map(p => this.pi(p).c); }
   build(DD, n) { for (const p of this.others()) { const k = this.game.gr.indexOf(p.peer); if (k >= 0 && !this.free) this.mk(p, DD[this.pi(p).c], n + k); } }
-  drop(e) { const G = this.g; G.cars.splice(G.cars.indexOf(e), 1); e.snd?.stop(); this.untag(e); G.world?.scene.remove(e.vis.root); e.vis.dispose(); G.rec = []; }
+  drop(e) { const G = this.g; G.cars.splice(G.cars.indexOf(e), 1); e.snd?.stop(); this.untag(e); G.world?.scene.remove(e.vis.root); e.vis.dispose(); freeCar(e.vis.D); G.rec = []; }
   untag(e) { e.tag?.remove(); e.tag = null; }
   async roster() { // open world: people come, go and change cars at any time
     const G = this.g, P = this.others().filter(p => p.presence.r === this.id && Array.isArray(p.presence.s)); if (this.rb || !G.world || !['race', 'pause'].includes(G.state)) return; for (const e of G.cars.filter(e => e.net && e.net != 'ai')) { const p = P.find(p => p.peer == e.net), i = p && this.pi(p); if (!p || [i.c, i.col, i.fin, i.rim, i.n].join() != e.key) { if (!p) { if ((e.lost = (e.lost || 0) + 1) < 25) continue; G.ui.toast(e.name + ' ' + t('mpleft')); } this.drop(e); } else e.lost = 0; }
