@@ -58,7 +58,7 @@ export class Car {
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gAo;')
       .replace('#include <emissivemap_fragment>', `vec3 al=vec3(abs(vL.x),vL.y,vL.z); 
         vec3 qt=abs(al-uTl)/uTs; float inT=step(max(qt.x,max(qt.y,qt.z)),1.)*(1.-gPaint); float red=max(gLe,smoothstep(.06,.3,tx.r-max(tx.g,tx.b)*1.15)*(1.-uRl)); float brk=1.-smoothstep(.3,.55,vDk); inT*=brk;
-        totalEmissiveRadiance+=inT*(red+uTb)*vec3(1.,.035,.02)*(uTail*1.8+uBrake*16.);
+        totalEmissiveRadiance+=inT*(red+uTb)*vec3(1.,.035,.02)*(uTail*1.3+uBrake*5.5);
         vec3 qh=abs(al-uHl)/uHs; float inH=step(max(qh.x,max(qh.y,qh.z)),1.)*(1.-gPaint)*brk; totalEmissiveRadiance+=inH*smoothstep(.12,.6,lm)*vec3(1.,.96,.88)*uHead*14.;
         vec3 wn=inverseTransformDirection(normal,viewMatrix); vec3 LL=lampLight(vWp,wn); totalEmissiveRadiance+=LL*alb*(.35+.5*(1.-gGlass))+LL*.05*(gPaint+gGlass)*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.)+polSpec(vWp,wn,normalize(cameraPosition-vWp),160.)*(gPaint*uFin.z+gGlass)*.8;`); };
     mat.customProgramCacheKey = () => 'car' ;

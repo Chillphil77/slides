@@ -13,7 +13,7 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG\n{ float fd=length(vFogP); float ff
 const fogUni = s => { s.uniforms.uFogSun = fogU.uFogSun; s.uniforms.uSunV = fogU.uSunV; Object.assign(s.uniforms, wxU); s.fragmentShader = '#define WXU\n' + s.fragmentShader; };
 export const TOD = {
   morning: { sky: 'morning', sun: [1, .86, .68], I: 6.5, el: 14, exp: .74, fog: [.80, .84, .90], fs: [.55, .38, .2], fd: 1, env: 1, lamp: 0, win: .08, head: 0, wet: 0 },
-  noon:    { sky: 'noon', sun: [1, .955, .88], I: 12.5, exp: .66, skyM: 1.7, fog: [.66, .77, .92], fs: [.25, .22, .18], fd: .55, env: 1.15, lamp: 0, win: 0, head: 0, wet: 0 },
+  noon:    { sky: 'noon', sun: [1, .925, .80], I: 11.5, exp: .66, skyM: 1.7, fog: [.70, .78, .88], fs: [.42, .34, .24], fd: .95, env: 1.55, lamp: 0, win: 0, head: 0, wet: 0 },
   golden:  { sky: 'golden', sun: [1, .62, .32], I: 10, el: 9, exp: .78, fog: [.62, .52, .50], fs: [1.5, .75, .3], fd: .9, env: 1.6, lamp: .12, win: .2, head: 1, wet: 0, skyM: .72 },
   dusk:    { sky: 'dusk', sun: [1, .55, .42], I: 1.6, el: 6, exp: .80, fog: [.30, .27, .40], fs: [.9, .4, .3], fd: .8, env: .75, lamp: 2.2, win: .42, head: 1, wet: .55 },
   night:   { sky: 'night', sun: [.55, .68, 1], I: .32, el: 38, exp: 1.12, fog: [.050, .050, .072], fs: [0, 0, 0], fd: .9, env: .19, lamp: 4.2, win: .5, head: 1, wet: .8, skyK: .10 },
@@ -128,6 +128,7 @@ export class World {
         col*=1.-.20*exp(-pow((ad-uHw*.5)/.38,2.))*(.4+.9*vn(vec2(s*.09,d*1.3))); 
         float seam=ln(ad,uHw*.33,.012)*.5*vn(vec2(s*.3,d)); col*=1.-seam*.5; float patchy=smoothstep(.60,.64,vn(vec2(s*.05,d*.21+3.)))*.14; col*=1.-patchy;
         float cv=smoothstep(.004,.02,abs(vX.y)); float rl=exp(-pow((d-vX.x)/1.35,2.)); col*=1.-rl*(.16+.34*cv); col*=1.-.22*smoothstep(uHw*.7,uHw+.6,ad)*mid; float gv=smoothstep(.0,.5,(ad-uHw+.15)*.8+(vn(q*.6)-.5)*1.1+(vn(q*3.1)-.5)*.5)*uOl; { vec3 g3=texture2D(uGv,q*.55).rgb; col=mix(col,g3*vec3(.82,.78,.70),gv*smoothstep(.09,.2,dot(g3,vec3(.33))+gv*.12)); }
+        if(uSt<2.5||cv>.2) for(int k=0;k<3;k++){ float z=17.+float(k)*9.,sq=s/z+float(k)*.37,si=floor(sq),sf=sq-si; float h=h21(vec2(si,float(k)*5.+1.)),h2=h21(vec2(si+9.,float(k)*3.)); if(h2>.30+.5*cv) continue; float cx=vX.x+(h-.5)*uHw*.95+(h2-.5)*1.6*sf*sf*(1.+2.*cv); float tr=abs(abs(d-cx)-.78); float m=(1.-smoothstep(.07,.125,tr))*smoothstep(0.,.25,sf)*smoothstep(1.,.62,sf); col*=1.-m*(.34+.30*vn(vec2(s*.35,d*7.)))*(.6+.6*h); }
         vec3 W3=vec3(.74,.74,.72)*(.72+.35*mid); float wear=smoothstep(.12,.55,fbm(q*2.3)+.18); float mk=0.; vec3 mc=W3; vec3 t2w; { vec2 dx=dFdx(q),dy=dFdy(q); float a=dFdx(s),b=dFdy(s),e=dx.x*dy.y-dx.y*dy.x; vec2 g=vec2(a*dy.y-b*dx.y,b*dx.x-a*dy.x)/(abs(e)>1e-9?e:1e-9); g/=max(length(g),1e-5); t2w=vec3(g.x,0.,g.y); }
         if(uSt<.5||uSt>1.5) mk=max(mk,ln(ad,uHw-.28,.075)); 
         if(uSt>.5&&uSt<1.5){ mk=max(mk,ln(ad,uHw*.36,.07)*step(fract(s/9.),.34)); mk=max(mk,ln(ad,uHw-.3,.07)); }
