@@ -15,9 +15,9 @@ export async function lanes(W) {
     vertexShader: 'attribute vec4 u,v; attribute float h; varying float H; varying vec4 U; flat varying vec4 K; varying vec3 P; void main(){ H=h; U=u; K=v; P=position; vec4 m=viewMatrix*vec4(position,1.); m.xyz*=.9955; gl_Position=projectionMatrix*m; }',
     fragmentShader: `varying float H; varying vec4 U; flat varying vec4 K; varying vec3 P; uniform sampler2D uD,uR; uniform float uC; ${NOISE}
       float ln(float x,float w){ float a=max(fwidth(x),1e-4); return clamp((w+a*.5-abs(x))/a,0.,1.)*min(1.,2.*w/a+.12); }
-      void main(){ float x=U.x,s=U.y,w=U.z,ds=distance(P,cameraPosition); float fd=smoothstep(330.,120.,ds); if(fd<=0.) discard; vec3 f=vec3(1.); float n=K.x,lw=K.y>.5?2.*w/n:w/n; float lx=K.y>.5?x+w:abs(x); float li=floor(lx/lw); float c=mod(lx,lw)-lw*.5; vec2 q=P.xz; float mid=vn(q*.35);
+      void main(){ float ID=floor(U.w+.5); float x=U.x,s=U.y,w=U.z,ds=distance(P,cameraPosition); float fd=smoothstep(330.,120.,ds); if(fd<=0.) discard; vec3 f=vec3(1.); float n=K.x,lw=K.y>.5?2.*w/n:w/n; float lx=K.y>.5?x+w:abs(x); float li=floor(lx/lw); float c=mod(lx,lw)-lw*.5; vec2 q=P.xz; float mid=vn(q*.35);
         #ifdef DIRT
-        if(w<2.5) c=abs(x)-0.; float r=min(abs(c-.86),abs(c+.86)); r+=(vn(vec2(s*.23,U.w))-.5)*.3; float rt=smoothstep(.34,.08,r),cr=smoothstep(.62,.40,r)*(1.-rt); f*=mix(1.,.56+.14*mid,rt*.95); f*=1.+cr*.16; float tm=.5+.5*sin(s*38.+sign(c)*x*20.); f*=1.-rt*.13*tm*smoothstep(16.,5.,ds);
+        if(w<2.5) c=abs(x)-0.; float r=min(abs(c-.86),abs(c+.86)); r+=(vn(vec2(s*.23,ID))-.5)*.3; float rt=smoothstep(.34,.08,r),cr=smoothstep(.62,.40,r)*(1.-rt); f*=mix(1.,.56+.14*mid,rt*.95); f*=1.+cr*.16; float tm=.5+.5*sin(s*38.+sign(c)*x*20.); f*=1.-rt*.13*tm*smoothstep(16.,5.,ds);
         #else
         float r=min(abs(c-.78),abs(c+.78)); f*=1.-.24*smoothstep(.42,.05,r)*(.6+.5*mid); f*=1.-.10*smoothstep(.5,.0,abs(c))*(.4+.6*vn(vec2(s*.12,li)));
         vec3 rd=texture2D(uR,q*.118+vn(q*.013)*.2).rgb/vec3(.136,.133,.122); float rg=smoothstep(.38,.66,vn(q*.045+7.)); f*=mix(vec3(1.),clamp(rd,.2,1.9),.35+.55*rg);
@@ -26,7 +26,7 @@ export async function lanes(W) {
         #else
         const int L=1;
         #endif
-        vec2 g=vec2(x+w,s),gx=dFdx(g),gy=dFdy(g); if(ds<90.) for(int i=0;i<L;i++){ float cz=i==0?7.:11.; vec2 id=vec2(li+float(i)*9.+(K.y>.5?0.:step(0.,x)*4.),floor(s/cz+float(i)*.5)); float h=h21(id+U.w*.37),h2=h21(id.yx+U.w*.71),h3=h21(id*1.7+U.w); if(h>.62) continue; float t=h/.62*16.; float col=mod(floor(t),4.),row=floor(t/4.);
+        vec2 g=vec2(x+w,s),gx=dFdx(g),gy=dFdy(g); if(ds<90.) for(int i=0;i<L;i++){ float cz=i==0?7.:11.; vec2 id=vec2(li+float(i)*9.+(K.y>.5?0.:step(0.,x)*4.),floor(s/cz+float(i)*.5)); float h=h21(id+ID*.37),h2=h21(id.yx+ID*.71),h3=h21(id*1.7+ID); if(h>.62) continue; float t=h/.62*16.; float col=mod(floor(t),4.),row=floor(t/4.);
           float sz=row<.5?1.35:row<1.5?1.25:row<2.5?2.3:1.9; if(row<.5&&col>2.5) sz=1.; vec2 ctr=vec2((li+.5+(h2-.5)*.5)*lw,(id.y-float(i)*.5+.5+(h3-.5)*.4)*cz); if(K.y<.5&&x<0.) ctr.x=-ctr.x; if(K.y<.5) ctr.x+=w; if(row>2.5&&col>.5&&col<2.5||row<.5&&col>2.5) ctr.x=(h2<.5?.55:2.*w-.55); 
           vec2 d=(g-ctr)/sz,dx=gx/sz*.25,dy=gy/sz*.25; if(row>1.5){ float an=(h3-.5)*(row>2.5?6.:.5),ca=cos(an),sa=sin(an); mat2 M=mat2(ca,-sa,sa,ca); d=M*d; dx=M*dx; dy=M*dy; } if(abs(d.x)>.49||abs(d.y)>.49) continue; vec2 uv=(vec2(col,row)+d+.5)*.25; float e=smoothstep(.49,.40,max(abs(d.x),abs(d.y))); vec3 tx=textureGrad(uD,uv,dx,dy).rgb/vec3(.195,.185,.178); f=mix(f,(row>1.5&&row<2.5||row>2.5&&col<.5?f*tx:tx),e*smoothstep(80.,25.,ds)); }
         float we=.55+.45*smoothstep(.22,.5,fbm(q*2.1)+.16); vec3 wh=vec3(5.6,5.5,5.2),yl=vec3(5.6,3.3,.35); float a=0.; vec3 pc=wh;
