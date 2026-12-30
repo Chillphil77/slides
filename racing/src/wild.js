@@ -1,7 +1,7 @@
 // Open worlds built on the device: rural Thailand, the city of 2099 and the freestyle airfield.
 import * as T from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TOD, patch, WP, NOISE } from './world.js'; import { own, mesh, tex, texArray, hdr, json, pixels } from './load.js'; import { lit, LITPARS } from './car.js';
-import { City, CityTrack, Pool, bx, cy, G, paint } from './city.js'; import { People } from './people.js'; import { lanes } from './lanes.js'; import { Beasts } from './beast.js'; import { ads, ADGL } from './ads.js';
+import { City, CityTrack, Pool, bx, cy, G, paint } from './city.js'; import { People } from './people.js'; import { lanes } from './lanes.js'; import { routeInit, routeBuild } from './route.js'; import { Beasts } from './beast.js'; import { ads, ADGL } from './ads.js';
 import { Traffic } from './traffic.js'; import { thai, neo, arena, rng, vn, WL, RIVER } from './gen.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, TAU = Math.PI * 2, Y = new T.Vector3(0, 1, 0), Q = new T.Quaternion(), V = new T.Vector3(), S3 = new T.Vector3(), M4 = new T.Matrix4(), one = new T.Vector3(1, 1, 1);
 const ADD = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
