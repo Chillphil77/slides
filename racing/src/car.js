@@ -5,10 +5,11 @@ export const PAINT = { gloss: [.0, .32, 1], metallic: [.75, .3, 1], matte: [.15,
 // light / glass zones in car space (metres; z = forward, y = up), tuned per model
 // t/h = tail/head lamp [x0,x1,y0,y1] relative to half height, tb = lamp glow without red texels, g = glass [zmin,zmax,ymin]
 const ZN = {
-  c0: { rw: [.47, .50, -1.74, -.66], rl: 1, t: [.48, .78, -.06, .14], h: [.6, .84, -.10, .10], g: [-2.0, .9, .2] }, c1: { tb: .10, t: [.33, .77, .0, .2], h: [.36, .8, -.15, .01], g: [-1.62, .75, .2] },
-  c2: { t: [.38, .84, .1, .24], h: [.55, .84, -.07, .22], g: [-1.62, .8, .22] }, c3: { t: [.40, .82, .185, .215], h: [.46, .79, -.09, .10], tb: .5 },
+  c0: { rw: [.47, .50, -1.74, -.66], rl: 1, t: [.48, .78, -.06, .14], h: [.6, .84, -.10, .10], g: [-2.0, .9, .2] }, c1: { tb: .05, t: [.40, .80, .02, .2], h: [.36, .8, -.15, .01], g: [-1.62, .75, .2] },
+  c2: { t: [0, .9, .09, .18], h: [.55, .84, -.07, .22], g: [-1.62, .8, .22] }, c3: { t: [.40, .82, .185, .215], h: [.46, .79, -.09, .10], tb: .5 },
   c4: { t: [.43, .82, .15, .33], h: [.57, .85, -.1, .25], g: [-1.3, 1, .18], tb: .12 }, c5: { t: [.6, .92, .0, .27], h: [.62, .94, -.34, .12], g: [-.9, 1.2, .15] },
-  c8: { t: [.74, .97, -.02, .20], h: [.60, .92, -.04, .12], g: [-1.2, 1.15, .2] }, c6: { t: [.55, .75, .02, .16], h: [.53, .83, -.1, .15], g: [-1.6, .35, .25] }, c7: { t: [.88, .97, -.28, .14], h: [.78, .99, -.42, .08], g: [-.2, 1.1, .1], tb: .5 } };
+  c8: { t: [.74, .97, -.02, .20], h: [.60, .92, -.04, .12], g: [-1.2, 1.15, .2] }, c6: { t: [.55, .75, .02, .16], h: [.53, .83, -.1, .15], g: [-1.6, .35, .25] }, c7: { t: [.88, .97, -.28, .14], h: [.78, .99, -.42, .08], g: [-.2, 1.1, .1], tb: .5 },
+  c9: { tb: .25, t: [.74, .90, -.08, .32], h: [.55, .97, .0, .24], g: [-2.3, 1.25, .28] } };
 const zones = (id, m) => { const z = ZN[id], o = m.H / 2 - .04, b = (a, zc, zh) => [[(a[0] + a[1]) / 2, o + (a[2] + a[3]) / 2, zc], [(a[1] - a[0]) / 2, (a[3] - a[2]) / 2, zh]]; const [tl, ts] = b(z.t, -(m.L / 2 - .4), .5), [hl, hs] = b(z.h, m.L / 2 - .5, .6); return { tl, ts, hl, hs, tb: z.tb || .015, rw: z.rw || [0, 0, 9, 9], rl: z.rl || 0, gl: z.g ? [z.g[0], z.g[1], o + z.g[2], m.H + 1] : null }; };
 const geo = p => { const fine = p.stride == 20, g = new T.BufferGeometry(), ib = new T.InterleavedBuffer(new Uint16Array(p.vb.buffer), fine ? 10 : 8), nb = fine ? new T.InterleavedBuffer(new Int16Array(p.vb.buffer), 10) : new T.InterleavedBuffer(new Int8Array(p.vb.buffer), 16);
   g.setAttribute('position', new T.InterleavedBufferAttribute(ib, 3, 0, true)); g.setAttribute('normal', new T.InterleavedBufferAttribute(nb, 3, fine ? 4 : 8, true)); g.setAttribute('uv', new T.InterleavedBufferAttribute(ib, 2, fine ? 8 : 6, true)); g.setIndex(new T.BufferAttribute(p.ib, 1));
