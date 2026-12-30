@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { MeshoptDecoder as M } from 'meshoptimizer/decoder';
 export const BASE = new URL('./assets/', document.baseURI).href;
 const cache = new Map(); export const progress = { n: 0, d: 0, cb: null };
@@ -7,9 +8,13 @@ const track = p => { progress.n++; progress.cb?.(); return p.finally(() => { pro
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, track(f()).catch(e => { cache.delete(k); throw e; })); return cache.get(k); };
 export const drop = pre => { for (const k of [...cache.keys()]) if (k.startsWith(pre)) cache.delete(k); };
 const b64 = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer; s = atob(s); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; };
+// "~1:" marks deflate + basE91, everything else is base64
+const A91 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&()*+,./:;<=>?@[]^_`{|}~ ', T91 = new Uint8Array(128); for (let i = 0; i < 91; i++) T91[A91.charCodeAt(i)] = i;
+const b91 = s => { const L = s.length, o = new Uint8Array(L * 7 >> 3); let n = 0, q = 0, k = 0, i = 3; for (; i + 1 < L; i += 2) { const v = T91[s.charCodeAt(i)] + T91[s.charCodeAt(i + 1)] * 91; q |= v << k; k += (v & 8191) > 88 ? 13 : 14; do { o[n++] = q; q >>= 8; k -= 8; } while (k > 7); } if (i < L) o[n++] = q | T91[s.charCodeAt(i)] << k; return o.subarray(0, n); };
+const unpack = async s => { if (!s.startsWith('~1:')) return b64(s); const b = b91(s); if (self.DecompressionStream) try { return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); } catch { } const r = inflateSync(b); return r.buffer.slice(r.byteOffset, r.byteOffset + r.byteLength); };
 // the short voice clips of one speaker share a file
 const PAK = new Map(), pak = (k, n) => { let p = PAK.get(k); if (!p) { p = fetch(BASE + 'snd/' + k + '.pak.json').then(r => { if (!r.ok) throw Error(k + ' ' + r.status); return r.json(); }); p.catch(() => PAK.delete(k)); PAK.set(k, p); } return p.then(d => { if (!d[n]) throw Error(k + ' ' + n); return b64(d[n]); }); };
-const raw = async (u, o) => { const v = /^snd\/(pol_[a-z]+|en)_(\w+)\.mp3$/.exec(u); if (v) return pak(v[1], v[2]); const bin = /\.(msh|wld|hdr)$/.test(u), r = await fetch(BASE + u + (bin ? '.json' : ''), o); if (!r.ok) throw Error(u + ' ' + r.status); return bin ? b64(await r.json()) : r.arrayBuffer(); };
+const raw = async (u, o) => { const v = /^snd\/(pol_[a-z]+|en)_(\w+)\.mp3$/.exec(u); if (v) return pak(v[1], v[2]); const bin = /\.(msh|wld|hdr)$/.test(u), r = await fetch(BASE + u + (bin ? '.json' : ''), o); if (!r.ok) throw Error(u + ' ' + r.status); return bin ? unpack(await r.json()) : r.arrayBuffer(); };
 // files fetched ahead of time while the menu is open; each is handed over once
 const AH = new Map(); let AQ = [], an = 0;
 const pump = () => { while (an < 5 && AQ.length) { const u = AQ.shift(), e = AH.get(u); if (!e || e.p) continue; an++; e.c = new AbortController(); e.p = raw(u, { signal: e.c.signal }).catch(() => null).finally(() => { an--; pump(); }); } };
