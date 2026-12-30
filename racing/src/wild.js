@@ -43,7 +43,7 @@ const kit = (id, C) => { const K = {}, dk = '#23262a', c = id == 'neo'; if (id =
 export class Wild extends City {
   async load(r) {
     const id = this.id, D = this.C = { ...TOD[this.tod] }, g = (n, s = true) => tex(`tex/g_${n}.webp`, { srgb: s, repeat: true }); if (id == 'neo') { D.wet = Math.max(D.wet, this.night0 ? .8 : .35); D.lamp = Math.max(D.lamp, .2); }
-    const X = this.X = { thai, neo, arena }[id](), M = this.M = X.M, B = this.B = { ...X.B }; this.city = true; this.wild = true; const t = this.track = new CityTrack(M, B, X.sdf); t.kb = id == 'neo' ? .13 : 0; t.jmp = { thai: 1.1, neo: 1.6, arena: .6 }[id]; this.hAt = (x, z) => t.tri(x, z); t.surf = this.surf(id, t, X); this.kitX = kit(id); this.wet = D.wet; this.night = D.lamp > .3; if (this.rt != null) await routeInit(this, B);
+    const X = this.X = { thai, neo, arena }[id](), M = this.M = X.M, B = this.B = { ...X.B }; this.city = true; this.wild = true; const t = this.track = new CityTrack(M, B, X.sdf); t.kb = id == 'neo' ? .13 : 0; t.jmp = { thai: 2, neo: 1.6, arena: .6 }[id]; this.hAt = (x, z) => t.tri(x, z); t.surf = this.surf(id, t, X); this.kitX = kit(id); this.wet = D.wet; this.night = D.lamp > .3; if (this.rt != null) await routeInit(this, B);
     const s0 = M.start[0], h0 = this.h0 = Math.PI - s0[2] * Math.PI / 180, ah = h0 + (this.tod == 'noon' ? 2.5 : id == 'arena' ? .7 : .45);
     const L = { thai: ['dirt', 'dirt_n', 'floor', 'rice', 'grass', 'wood', 'cliff'], neo: ['asphalt', 'asphalt_n', 'paver'], arena: ['asphalt', 'asphalt_n', 'grass'] }[id];
     const mod = { thai: ['thai_b', 'thai_cars', 'thai_ppl', 'thai_anim', 'ele', 'dog'], neo: ['neo_b', 'neo_cars', 'neo_ppl'], arena: ['field'] }[id];
