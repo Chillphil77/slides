@@ -61,7 +61,7 @@ export class Gfx {
     // the eye of the camera: metered average of the scene, slowly adapting (rgb: mean colour for a little white balance)
     this.mEye = pass(`uniform sampler2D tC,tD,tP; uniform float near,far,k; void main(){ vec3 s=vec3(0.); float w=0.; for(int y=0;y<9;y++) for(int x=0;x<14;x++){ vec2 q=vec2((float(x)+.5)/14.,(float(y)+.5)/9.); float d=texture(tD,q).r; if(near*far/(far-d*(far-near))<2.5) continue; vec3 c=min(texture(tC,q).rgb,vec3(6.)); float g=(q.y<.68?1.:.35)*(1.-.5*abs(q.x-.5)); s+=log(c+.004)*g; w+=g; } vec3 a=w>0.?exp(s/w):texture(tP,vec2(.5)).rgb; o=vec4(mix(texture(tP,vec2(.5)).rgb,a,k),1.); }`, { tC: U(null), tD: U(null), tP: U(null), near: U(.1), far: U(1), k: U(1) });
     this.e ||= [0, 1].map(() => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }));
-    this.mOut = pass(`uniform sampler2D tC,tB,tS,tA,tR,tE; uniform float ae; ${recon} uniform mat4 carInv; uniform vec3 carBox,tint; uniform vec2 px; uniform float exposure,bloom,blur,sat,contrast,vig,time,wet,fade,focus,near,far,warp,drop,glass,shaft,flash,asp; float cab(vec2 u){ float d=texture(tD,u).r; return near*far/(far-d*(far-near)); }
+    this.mOut = pass(`uniform sampler2D tC,tB,tS,tA,tR,tE; uniform float ae; ${recon} uniform mat4 carInv; uniform vec3 carBox,tint; uniform vec2 px; uniform float exposure,bloom,blur,sat,contrast,vig,time,wet,fade,focus,near,far,warp,drop,glass,shaft,flash,asp; uniform vec2 film; float cab(vec2 u){ float d=texture(tD,u).r; return near*far/(far-d*(far-near)); }
       vec3 aces(vec3 v){ const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); v=a*v; vec3 p=v*(v+.0245786)-.000090537,q=v*(.983729*v+.432951)+.238081; return clamp(b*(p/q),0.,1.); }
       float h12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       vec3 tone(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 itone(vec3 c){ return c/max(1e-3,1.-max(c.r,max(c.g,c.b))); }
@@ -85,18 +85,18 @@ export class Gfx {
         c=smp(uv);
         #endif
         #ifdef SHARP
-        { vec3 n=smp(uv+vec2(px.x,0.))+smp(uv-vec2(px.x,0.))+smp(uv+vec2(0.,px.y))+smp(uv-vec2(0.,px.y)); vec3 k=tone(c),m=tone(n*.25); c=itone(clamp(k+(k-m)*.35,0.,.995)); }
+        { vec3 n=smp(uv+vec2(px.x,0.))+smp(uv-vec2(px.x,0.))+smp(uv+vec2(0.,px.y))+smp(uv-vec2(0.,px.y)); vec3 k=tone(c),m=tone(n*.25); c=itone(clamp(k+(k-m)*.12,0.,.995)); }
         #endif
         #ifdef AOC
         { float a=texture(tA,uv).r; a=mix(a*a*.55+a*.45,1.,clamp(dot(c,vec3(.25))*exposure-.25,0.,.55)); c*=mix(vec3(1.),vec3(a)+vec3(.05,.03,.0)*(1.-a),1.); c+=texture(tR,uv).rgb*shaft; }
         #endif
         c*=1.+dot(ln,vec2(-9.,16.)); c+=vec3(.55,.62,.8)*flash*.22; c*=1.+flash*1.1;
-        c+=texture(tB,uv).rgb*bloom; vec2 q=uv-.5; float r=dot(q,q); 
+        vec3 bl=texture(tB,uv).rgb; vec2 q=uv-.5; float r=dot(q,q); c+=bl*bloom*vec3(1.12,.98,.92); 
         if(ae>0.){ vec3 a=max(texture(tE,vec2(.5)).rgb,vec3(.004)); float l=dot(a,vec3(.3,.5,.2)); c*=clamp(pow(.21/(l*exposure),ae),.80,1.+1.5*ae); c*=mix(vec3(1.),clamp(l/a,vec3(.75),vec3(1.35)),ae*.62); }
         c*=tint*exposure*fade; c=aces(c); 
-        float g=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(g),c,sat); c*=1.-vig*smoothstep(.12,.75,r*1.5);
+        float g=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(g),c,sat*mix(1.,.80,smoothstep(.55,1.,g))); { float sh=1.-smoothstep(0.,.42,g),hi=smoothstep(.35,.95,g); c*=mix(vec3(1.),film.x>0.?vec3(.90,1.0,1.10):vec3(1.),sh*abs(film.x)); c*=mix(vec3(1.),vec3(1.045,1.0,.93),hi*abs(film.x)); c=max(c,0.); c=c*(1.-film.y)+film.y*vec3(.92,1.,1.12)*.6*(1.-c); } c*=1.-vig*smoothstep(.12,.75,r*1.5);
         c=clamp(c,0.,1.); c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),(contrast-1.)*3.+.10); c+=(h12(gl_FragCoord.xy+time*37.)-.5)*.018; o=vec4(c,1.); }`,
-      { tC: U(null), tB: U(null), tS: U(null), tA: U(null), tR: U(null), tE: U(null), asp: U(1), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(this.prevVP), carInv: U(this.carInv), carBox: U(new T.Vector3(1.15, 1.6, 2.6)), px: U(new T.Vector2()), time: U(0), near: U(.1), far: U(1), ...Object.fromEntries(Object.entries(this.fx).map(([k, v]) => [k, U(v)])) },
+      { tC: U(null), tB: U(null), tS: U(null), tA: U(null), tR: U(null), tE: U(null), film: U(new T.Vector2(.85, .012)), asp: U(1), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(this.prevVP), carInv: U(this.carInv), carBox: U(new T.Vector3(1.15, 1.6, 2.6)), px: U(new T.Vector2()), time: U(0), near: U(.1), far: U(1), ...Object.fromEntries(Object.entries(this.fx).map(([k, v]) => [k, U(v)])) },
       { MB: q.mb, SHARP: 1, ...(q.ssr ? { SSR: 1 } : {}), ...(q.ao ? { AOC: 1 } : {}) });
   }
   resize() {
