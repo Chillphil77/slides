@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [claude/dj-mixer-saas-app-h7h2pw, main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

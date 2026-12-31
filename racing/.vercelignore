@@ -1,2 +1,2 @@
-# only the finished game goes online, not its source
+# only the finished game goes online, not its source; the play counter needs STATS_KEY and a private Blob store
 src
