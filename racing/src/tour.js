@@ -1,0 +1,31 @@
+// Quick tour: asked once at the start, later in the menu and in the pause. Shows what is where while the city stands still.
+import { t, lang } from './text.js';
+const S = (id, de, en, dt, et, on) => ({ id, a: [de, en], b: [dt, et], on });
+const STEPS = [
+  S('#map,#mapb', 'Karte', 'Map', 'Tippe drauf und die ganze Stadt geht auf. Dort suchst du Strassen, wählst Aufträge und setzt dein Ziel.', 'Tap it to open the whole city. Search streets, pick jobs and set your destination there.'),
+  S('#hlt', 'Zustand', 'Condition', 'Zeigt, wie kaputt dein Auto ist. Tippe drauf und dreh das Auto mit dem Finger. Reparieren kannst du in der Pause.', 'Shows how damaged your car is. Tap it and turn the car with your finger. Repair it in the pause menu.'),
+  S('#ste', 'Lenkung', 'Steering', 'Schieben, Neigen oder Tasten: Ein Tipp wechselt, auch mitten in der Fahrt.', 'Slide, tilt or buttons: one tap switches, even while driving.', g => g.in.touch),
+  S('#gas,#brake', 'Gas und Bremse', 'Gas and brake', 'Rechts gibst du Gas und bremst. HB ist die Handbremse zum Driften, R der Rückwärtsgang.', 'Gas and brake are on the right. HB is the handbrake for drifting, R is reverse.', g => g.in.touch),
+  S('', 'Tastatur', 'Keyboard', 'Fahren mit den Pfeilen oder W A S D, Handbremse mit der Leertaste. C wechselt die Ansicht, F steigt aus, T wischt die Scheibe, M öffnet das Radio.', 'Drive with the arrows or W A S D, handbrake with space. C changes the view, F gets out, T wipes the windscreen, M opens the radio.', g => !g.in.touch),
+  S('#wlk', 'Aussteigen', 'Get out', 'Steig aus und lauf herum. Geh zu irgendeinem Auto oder Motorrad und nimm es.', 'Get out and walk around. Go to any car or motorbike and take it.', g => !!g.foot?.can),
+  S('#cam', 'Ansicht', 'View', 'Sieben Kameras: hinter dem Auto, im Cockpit, am Rad, als Drohne und mehr.', 'Seven cameras: behind the car, in the cockpit, at the wheel, as a drone and more.'),
+  S('#rad', 'Radio', 'Radio', 'Sieben Sender mit eigener Musik. Der Pfeil klappt das Radio auf und zu.', 'Seven stations with original music. The arrow folds the radio open and shut.'),
+  S('#cab,#rst', 'Auto und Zurück', 'Car and reset', 'Links stellst du das Auto zurück auf die Strasse, daneben wechselst du in ein anderes.', 'Put the car back on the road, or switch to another one next to it.', g => g.world?.free),
+  S('#pau', 'Pause', 'Pause', 'Hier reparierst du, wechselst das Wetter, reist an andere Orte und schaltest die Polizei aus.', 'Repair, change the weather, travel to other places and switch off the police here.'),
+  S('', 'Los gehts', 'Off you go', 'Fährst du zu schnell, kommt die Polizei. Dann hältst du an oder haust ab. Diese Tour findest du später wieder in der Pause.', 'Drive too fast and the police turn up. Then you stop, or you run. You can find this tour again in the pause menu.')];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+export class Tour {
+  constructor(g) { this.g = g; }
+  get L() { return lang() ? 1 : 0; }
+  box(h) { this.el?.remove(); const e = this.el = document.createElement('div'); e.id = 'tur'; e.innerHTML = h; document.body.append(e); e.querySelector('.cta')?.focus({ preventScroll: true }); return e; }
+  close() { this.el?.remove(); this.el = null; this.g.touring = 0; removeEventListener('resize', this.rs); }
+  // the question on the first visit
+  ask() { const g = this.g, O = g.save.opt; if (O.tour || this.el || g.mp) return; const e = this.box(`<div class="tq"><h2 class="disp">${t('tr_q')}</h2><p>${t('tr_d')}</p><div class="row"><button class="cta">${t('tr_y')}</button><button class="gho">${t('tr_n')}</button></div></div>`); e.classList.add('ask'); const end = () => { O.tour = 1; g.persist(); this.close(); }; e.querySelector('.gho').onclick = end; e.querySelector('.cta').onclick = () => { end(); this.go(); }; }
+  // drive to Zurich and explain everything there
+  async go() { const g = this.g; await g.start({ w: 'c_zurich', tod: 'noon', laps: 1, mode: 'city', car: g.save.car, opp: 0 }); for (let i = 0; i < 1800 && g.state != 'race' && g.state != 'menu' && g.state != 'garage'; i++) { if (g.state == 'intro') g.skip(); await sleep(100); } if (g.state == 'race') { await sleep(500); this.run(); } }
+  run() { const g = this.g; if (g.state != 'race') return; g.touring = 1; this.q = STEPS.filter(s => (!s.on || s.on(g)) && (!s.id || s.id.split(',').some(i => document.querySelector(i)?.offsetParent))); this.i = 0; this.rs = () => this.el && this.step(); addEventListener('resize', this.rs); this.step(); }
+  step() { const s = this.q[this.i], L = this.L, n = this.q.length, last = this.i == n - 1; let r = null; for (const i of s.id ? s.id.split(',') : []) { const e = document.querySelector(i); if (!e?.offsetParent) continue; const b = e.getBoundingClientRect(); if (!b.width) continue; r = r ? [Math.min(r[0], b.left), Math.min(r[1], b.top), Math.max(r[2], b.right), Math.max(r[3], b.bottom)] : [b.left, b.top, b.right, b.bottom]; }
+    const e = this.box(`${r ? `<i class="hole"></i>` : ''}<div class="tc"><small class="num">${this.i + 1} / ${n}</small><h2 class="disp">${s.a[L]}</h2><p>${s.b[L]}</p><div class="row"><button class="cta">${t(last ? 'tr_go' : 'tr_nx')}</button>${last ? '' : `<button class="gho">${t('tr_end')}</button>`}</div></div>`), c = e.querySelector('.tc'), W = innerWidth, H = innerHeight; if (!r) e.classList.add('full'); else { const h = e.querySelector('.hole'), p = 7; Object.assign(h.style, { left: r[0] - p + 'px', top: r[1] - p + 'px', width: r[2] - r[0] + 2 * p + 'px', height: r[3] - r[1] + 2 * p + 'px' }); h.onclick = () => this.next(); const cw = c.offsetWidth, ch = c.offsetHeight, m = 16, mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2; let x = Math.max(m, Math.min(W - cw - m, mx - cw / 2)), y; if (H - r[3] - p > ch + 2 * m) y = r[3] + p + m; else if (r[1] - p > ch + 2 * m) y = r[1] - p - m - ch; else { y = Math.max(m, Math.min(H - ch - m, my - ch / 2)); x = mx < W / 2 ? r[2] + p + m : r[0] - p - m - cw; x = Math.max(m, Math.min(W - cw - m, x)); } c.style.left = x + 'px'; c.style.top = y + 'px'; }
+    e.querySelector('.cta').onclick = () => this.next(); const g = e.querySelector('.gho'); if (g) g.onclick = () => this.close(); }
+  next() { if (++this.i >= this.q.length) this.close(); else this.step(); }
+}
