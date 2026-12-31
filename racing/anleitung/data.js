@@ -3,7 +3,7 @@ export const PLAY = 'https://bleifuss.philippjeker.com';
 export const TRACKS = [['Sunrise Drive', 0], ['Riviera Feeling', 0], ['Golden Lane', 0], ['Palm Boulevard', 0], ['Late Summer', 0], ['Block Heater', 3], ['Sky Full of Roads', 5], ['Iron Apex', 6], ['Till the Morning Finds Us', 1], ['Northern Lights', 1], ['Chrome Horizon', 2], ['Island Time', 4]];
 export const ST = [['Riviera FM', 89.3, 'Happy Deep House', '#ffb347'], ['Horizon One', 93.7, 'Melodic House', '#4fc3ff'], ['Retro Drive', 97.2, 'Synthwave', '#ff5fc8'], ['Block 99', 99.9, 'Hip-Hop', '#c8a2ff'], ['Island Radio', 102.4, 'Reggae', '#6fdc7a'], ['Stadium FM', 104.8, 'Stadium Pop-Rock', '#ffe066'], ['Iron 107', 107.1, 'Heavy Metal', '#ff4b3a']];
 export const WORLDS = [
-  ['zurich2', 'c_zurich', 'Zürich', 'Freie Welt', 'Limmatquai, Bahnhofstrasse, Paradeplatz, Bellevue, Prime Tower. Mit Trams, Bussen, Tunnels, Treppen, Strassensuche und Hausnummern.'],
+  ['zurich', 'c_zurich', 'Zürich', 'Freie Welt', 'Hauptbahnhof, Bahnhofstrasse, Paradeplatz, Limmatquai, Prime Tower. Gib deine Strasse ein und fahr hin.'],
   ['nyc', 'c_nyc', 'New York', 'Freie Welt', 'Times Square mit laufenden Werbespots, Broadway, 5th Avenue, gelbe Taxis und Dampf aus dem Boden.'],
   ['tokyo', 'c_tokyo', 'Tokio', 'Freie Welt', 'Shibuya, Harajuku und Omotesando mit Neonlicht und Linksverkehr.'],
   ['paris', 'c_paris', 'Paris', 'Freie Welt', 'Eiffelturm, Champs-Élysées, Triumphbogen und Notre-Dame.'],

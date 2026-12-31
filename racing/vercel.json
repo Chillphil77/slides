@@ -60,7 +60,7 @@
       ]
     },
     {
-      "source": "/guide/(.*)",
+      "source": "/anleitung/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -107,5 +107,17 @@
     "api/relay.js": {
       "maxDuration": 800
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/guide",
+      "destination": "/anleitung",
+      "permanent": false
+    },
+    {
+      "source": "/guide/:path*",
+      "destination": "/anleitung/:path*",
+      "permanent": false
+    }
+  ]
 }
