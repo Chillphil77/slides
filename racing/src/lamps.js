@@ -29,3 +29,7 @@ T.ShaderChunk.lights_pars_begin = T.ShaderChunk.lights_pars_begin.replace('vec3 
 T.ShaderChunk.lights_fragment_end += `
 { vec3 kD=reflectedLight.directDiffuse; float kA=max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.004),kE=max(kD.r,max(kD.g,kD.b))/kA,kX=max(kE-2.4,0.); reflectedLight.directDiffuse=kD*((min(kE,2.4)+kX/(1.+kX*.9))/max(kE,.001)); }
 `;
+// The same beam, reduced to one lobe, for the tree pictures (their own shader does not know the scene's lights).
+export const headU = { uHp: { value: new T.Vector3() }, uHd: { value: new T.Vector3(0, 0, 1) }, uHc: { value: new T.Vector3() } };
+export const HEADGL = `uniform vec3 uHp,uHd,uHc; vec3 headBeam(vec3 w){ if(uHc.x<.5) return vec3(0.); vec3 D=w-uHp; float z=dot(D,uHd); if(z<.6||z>110.) return vec3(0.); vec3 R=normalize(cross(uHd,vec3(0.,1.,0.))); float h=dot(D,R)/z,v=dot(D,cross(R,uHd))/z; float c=v-max(0.,min(h,.22))*.26,b=(exp(-h*h*60.)*1.5+exp(-h*h*10.)*.6)*(1.-smoothstep(-.02,.05,c))+exp(-h*h*9.)*exp(-max(0.,c)*7.)*.16; float d2=dot(D,D),k=d2/(110.*110.); return uHc*b*1.7*pow(d2+50.,-.75)*(1.-k)*(1.-k); }`;
+export function headSync(l) { if (!l) { headU.uHc.value.set(0, 0, 0); return; } const p = l.position, t = l.target.position; headU.uHp.value.copy(p); headU.uHd.value.subVectors(t, p).normalize(); headU.uHc.value.set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.decay == LAMP ? l.intensity : 0); }
