@@ -1,0 +1,11 @@
+// two zebra crossings painted over each other at a slight angle read as torn stripes: keep the longer one, erase the other's stripes
+export const dedupX = (parts, xw) => {
+  const X = [], bad = new Set(); for (let i = 0; i + 4 < xw.length; i += 5) { const a = xw[i], b = xw[i + 1], L = Math.hypot(xw[i + 2] - a, xw[i + 3] - b) || 1; X.push({ a, b, L, dx: (xw[i + 2] - a) / L, dz: (xw[i + 3] - b) / L, x: (a + xw[i + 2]) / 2, z: (b + xw[i + 3]) / 2 }); }
+  const by = X.map((q, i) => i).sort((p, q) => X[q].L - X[p].L); // longest first
+  for (let i = 1; i < by.length; i++) { const S = X[by[i]]; for (let j = 0; j < i; j++) { const G = X[by[j]]; if (bad.has(by[j]) || Math.abs(S.x - G.x) > 26 || Math.abs(S.z - G.z) > 26 || Math.abs(S.dx * G.dx + S.dz * G.dz) < .72) continue; let n = 0, m = 0; for (let s = .5; s < S.L; s++, m++) { const p = S.a + S.dx * s - G.a, q = S.b + S.dz * s - G.b, u = p * G.dx + q * G.dz; if (u > -1 && u < G.L + 1 && Math.abs(q * G.dx - p * G.dz) < 3.3) n++; } if (n > m * .3) { bad.add(by[i]); break; } } }
+  if (!bad.size) return 0; let cut = 0; const B = [...bad].map(i => X[i]);
+  for (const p of parts) { if (p.k != 'm' || !p.vb) continue; const u = new Uint16Array(p.vb.buffer, p.vb.byteOffset, p.nv * 8), uv = new Int16Array(p.vb.buffer, p.vb.byteOffset, p.nv * 8), sc = p.sc / 65535, I = p.ib, near = B.filter(q => q.x > p.lo[0] - 30 && q.x < p.lo[0] + p.sc + 30 && q.z > p.lo[2] - 30 && q.z < p.lo[2] + p.sc + 30); if (!near.length) continue;
+    for (let t = 0; t < I.length; t += 3) { const V = [0, 1, 2].map(k => { const i = I[t + k] * 8; return [u[i] * sc + p.lo[0], u[i + 2] * sc + p.lo[2], uv[i + 6], uv[i + 7]]; }); if (Math.max(V[0][3], V[1][3], V[2][3]) != 30 || Math.max(V[0][2], V[1][2], V[2][2]) < 180 || Math.max(V[0][2], V[1][2], V[2][2]) > 320) continue; // stripe: .5 m by 3.6–5.2 m, uv in 1/60 m
+      for (const q of near) { const st = (q.L - Math.floor((q.L - .4)) + .5) / 2; let ok = true; for (const v of V) { const x = v[0] - q.a, z = v[1] - q.b, s = x * q.dx + z * q.dz, w = Math.abs(z * q.dx - x * q.dz); if (s < -.6 || s > q.L + .6 || w > 2.75 || w < 1.7) { ok = false; break; } const f = ((s - st) % 1 + 1) % 1; if (Math.min(f, 1 - f) > .05 && Math.abs(f - .5) > .05) { ok = false; break; } } if (ok) { I[t + 1] = I[t + 2] = I[t]; cut++; break; } } } }
+  return cut;
+};
