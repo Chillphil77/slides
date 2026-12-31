@@ -9,6 +9,6 @@ export async function POST(req) {
   if (b.x) { await drop(me).catch(() => { }); return no(204); }
   if (b.w) await write(me, { p: b.p, t: now, s: b.s && typeof b.s == 'object' ? b.s : {} });
   if (b.n) { const old = (await all('r/', 300).catch(() => [])).filter(f => now - f.t > 9e5).map(f => f.p); if (old.length) await drop(old).catch(() => { }); }
-  const L = (await all(dir)).filter(f => f.p != me && now - f.t < FRESH).sort((a, b) => b.t - a.t).slice(0, 6), out = (await Promise.all(L.map(f => read(f.p).catch(() => null)))).filter(Boolean).map(r => ({ p: r.p, s: r.s?.[b.p] || null }));
+  const L = (await all(dir)).filter(f => f.p != me && now - f.t < FRESH).sort((a, b) => b.t - a.t).slice(0, 9), out = (await Promise.all(L.map(f => read(f.p).catch(() => null)))).filter(Boolean).map(r => ({ p: r.p, s: r.s?.[b.p] || null }));
   return Response.json({ o: out }, { headers: { 'cache-control': 'no-store' } });
 }
