@@ -1,22 +1,26 @@
 // Two (up to four) people in the same race or world, each on their own device. Transport: the page's `room` capability
 // (whoever has the page open now). Everything travels as presence: absolute state, nothing is stored.
 // The host picks the race and drives the AI cars; every player simulates only the own car and sees the others by dead reckoning.
-import * as T from 'three'; import { CARS, tune, Driver } from './sim.js'; import { PAINT, Car } from './car.js'; import { loadCar, freeCar } from './car.js'; import { t } from './text.js';
+import * as T from 'three'; import { CARS, tune, Driver } from './sim.js'; import { PAINT, Car } from './car.js'; import { loadCar, freeCar } from './car.js'; import { t } from './text.js'; import { Lobby, rnd } from './room.js'; import { own } from './web.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), num = (x, d = 0) => Number.isFinite(x) ? x : d, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, now = () => performance.now();
 const MAX = 4, LAT = 60, hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, W = ['monaco', 'nyc', 'tokyo', 'furka', 'bigsur', 'c_zurich', 'c_nyc', 'c_tokyo', 'c_thai', 'c_neo', 'c_arena', 'c_paris', 'c_rome', 'c_safrica'], TD = ['morning', 'noon', 'golden', 'dusk', 'night', 'rain'];
 const clean = (s, n = 14) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, n) || '?';
 export class Net {
   constructor(g) { this.g = g; this.lobby = null; this.rm = null; this.st = 'wait'; this.id = 0; this.goT = 0; this.sf = {}; this.off = {}; this.hn = 0; this.init(); setInterval(() => this.poll(), 200); }
-  async init() { try { const L = window.claude?.use ? await window.claude.use('room') : null; if (!L) { this.st = 'none'; return this.ui(); } this.lobby = L; this.st = 'lobby'; L.onPeers(() => this.ui(), () => { this.lobby = null; this.leave(); this.st = 'none'; this.ui(); }); this.ui(); } catch { this.st = 'none'; this.ui(); } }
+  async init() { try { const L = window.claude?.use ? await window.claude.use('room') : null; if (!L && own() && window.RTCPeerConnection) { this.web = 1; this.lobby = new Lobby(); this.st = 'lobby'; return this.ui(); } if (!L) { this.st = 'none'; return this.ui(); } this.lobby = L; this.st = 'lobby'; L.onPeers(() => this.ui(), () => { this.lobby = null; this.leave(); this.st = 'none'; this.ui(); }); this.ui(); } catch { this.st = 'none'; this.ui(); } }
   ui() { if (this.g.ui?.cur == 'mp') this.g.ui.r_mp(); }
   get me() { return (this.rm || this.lobby)?.peers().find(p => p.sameTab)?.peer; }
   get on() { return !!this.rm; }
   info(car) { const S = this.g.save, id = car || this.car || S.car, o = S.own[id] || { color: CARS.find(c => c.id == id).colors[0], fin: 'gloss', rim: null }; this.car = id; return { n: S.name || t('you'), c: id, col: o.color, fin: o.fin, rim: o.rim }; }
   // open games other people offer right now
   games() { return (this.lobby?.peers() || []).filter(p => !p.sameTab && p.presence.mp && /^mgt-[a-z0-9]{6}$/.test(p.presence.mp.c)).map(p => ({ c: p.presence.mp.c, n: clean(p.presence.mp.n), k: cl(num(p.presence.mp.k, 1), 1, 9) | 0 })); }
-  async host() { const c = 'mgt-' + Array.from({ length: 6 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join(''); await this.enter(c, 1); }
-  async enter(c, host) { if (this.busy || this.rm) return; this.busy = 1; try { const R = await this.lobby.join(c); this.code = c; this.isHost = !!host; this.id = 0; this.hostGone = 0; this.sent = null; this.off = {}; await R.presence({ i: this.info(), h: host ? Date.now() : null, g: null, r: null, go: null, s: null, a: null }); this.rm = R; R.onPeers(() => this.ui(), () => { this.leave(); this.g.ui.toast(t('mplost')); }); if (!host) setTimeout(() => { if (this.rm == R && R.peers().length > MAX) { this.leave(); this.g.ui.toast(t('mpfull')); } }, 1800); this.offer(); } catch (e) { console.warn(e); this.g.ui.toast(t('mperr')); } this.busy = 0; this.ui(); }
+  async host() { const c = this.web ? rnd(5) : 'mgt-' + Array.from({ length: 6 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join(''); await this.enter(c, 1); }
+  async enter(c, host) { if (this.busy || this.rm) return; this.busy = 1; this.ui(); try { const R = await this.lobby.join(c, host); this.code = c; this.isHost = !!host; this.id = 0; this.hostGone = 0; this.sent = null; this.off = {}; await R.presence({ i: this.info(), h: host ? Date.now() : null, g: null, r: null, go: null, s: null, a: null }); this.rm = R; R.onPeers(() => this.ui(), () => { this.leave(); this.g.ui.toast(t('mplost')); }); if (!host) setTimeout(() => { if (this.rm == R && R.peers().length > MAX) { this.leave(); this.g.ui.toast(t('mpfull')); } }, 1800); this.offer(); } catch (e) { console.warn(e); this.g.ui.toast(t(e?.message == 'none' ? 'mpno' : e?.message == 'late' ? 'mplate' : 'mperr'), 4); } this.busy = 0; this.ui(); }
   offer() { const k = this.isHost && this.rm ? { c: this.code, n: this.g.save.name || t('you'), k: this.rm.peers().length } : null, j = JSON.stringify(k); if (j != this.oj) { this.oj = j; this.lobby?.presence({ mp: k }).catch(() => { }); } }
+  // the invitation: a link that opens the game and joins at once
+  get link() { return `${location.origin}/#mit=${this.code}`; }
+  async share() { const d = { title: 'BLEIFUSS', text: t('mpinv'), url: this.link }; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share(d); await navigator.clipboard.writeText(d.url); this.g.ui.toast(t('mpcop')); } catch (e) { if (e?.name != 'AbortError') this.g.ui.toast(d.url, 8); } }
+  typed(s) { const c = String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); if (c.length != 5) return this.g.ui.toast(t('mpcode5')); this.enter(c); }
   leave() { const R = this.rm; this.rm = null; this.isHost = false; this.id = 0; this.goT = 0; this.offer(); R?.leave().catch(() => { }); this.ui(); }
   put(o) { this.rm?.presence(o).catch(() => { }); }
   others() { return (this.rm?.peers() || []).filter(p => !p.sameTab && p.kind != 'agent'); }

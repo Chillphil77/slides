@@ -4,9 +4,53 @@
   "installCommand": "npm install --omit=dev",
   "outputDirectory": ".",
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, s-maxage=31536000, must-revalidate" }] },
-    { "source": "/(index.html|game.js|style.css|sw.js|offline.json)?", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
-    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Permissions-Policy", "value": "accelerometer=(self), gyroscope=(self), fullscreen=(self), camera=(), microphone=(), geolocation=()" }] },
-    { "source": "/zaehler/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
-  ]
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, s-maxage=31536000, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(index.html|game.js|style.css|sw.js|offline.json)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "accelerometer=(self), gyroscope=(self), fullscreen=(self), camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/zaehler/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    "fra1"
+  ],
+  "functions": {
+    "api/relay.js": {
+      "maxDuration": 800
+    }
+  }
 }
