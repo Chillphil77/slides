@@ -51,8 +51,11 @@ function glassMat(D, u) { const m = new T.MeshStandardMaterial({ map: D.t.b, rou
     .replace('#include <opaque_fragment>', 'float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),5.); gl_FragColor=vec4(outgoingLight,clamp(gA+(1.-gA)*fr,0.,1.));'); };
   m.customProgramCacheKey = () => 'cglass'; m.userData.v = v => v.replace('#include <common>', '#include <common>\n' + DENT[0]).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + DENT[1]); return m; }
 const V3 = (a = [0, 0, 0]) => new T.Vector3(...a);
+// clear coat of all the other cars: the live street picture around the player, bent a little towards the place of the car, fading into the sky picture far away
+export const COATPARS = 'uniform samplerCube uCube; uniform float uCk; uniform vec3 uCo;', coatUni = s => { s.uniforms.uCube = Car.cube; s.uniforms.uCk = Car.cubeK; s.uniforms.uCo = Car.cubeO; };
+export const coat = (p, g) => `{ vec3 rv=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix); float hz=smoothstep(-.28,.12,rv.y),ck=uCk*smoothstep(110.,45.,length(vViewPosition))*max(${p},${g}); radiance*=mix(.3,1.,hz)*(1.+${p}*.9+${g}*.6); if(ck>0.){ vec3 co=uCo-(vec4(vViewPosition,0.)*viewMatrix).xyz; co*=min(1.,11./length(co)); vec3 rc=normalize(rv*20.+co*vec3(1.,.5,1.)); vec3 cb=min(textureLod(uCube,vec3(-rc.x,rc.yz),${g}>.5?0.:.5).rgb,vec3(18.)); radiance=mix(radiance,cb*(1.+${p}*1.7),ck); } }`;
 export class Car {
-  static cube = { value: new T.CubeTexture() }; static cubeK = { value: 0 };
+  static cube = { value: new T.CubeTexture() }; static cubeK = { value: 0 }; static cubeO = { value: V3() }; // camera position seen from the middle of the cube
   constructor(D, { lod = 0, color = '#c8102e', finish = 'gloss', rim = 'stock', rimColor = null, player = false } = {}) {
     this.D = D; const M = D.meta, Z = this.Z = zones(D.id, M); this.root = new T.Group(); this.body = new T.Group(); this.root.add(this.body); this.W = M.W; this.H = M.H; this.L = M.L; this.player = player;
     const u = this.u = { uMud: { value: 0 }, uCr: { value: [V3(), V3(), V3()] }, uNg: { value: 0 }, uCol: { value: new T.Color() }, uBrake: { value: 0 }, uTail: { value: 0 }, uHead: { value: 0 }, uRev: { value: 0 }, uFin: { value: V3() }, uTb: { value: Z.tb }, uRw: { value: new T.Vector4(...Z.rw) }, uRl: { value: Z.rl }, uCube: Car.cube, uCk: Car.cubeK, uDirt: { value: 0 }, uWr: { value: 1 }, uDn: { value: Array.from({ length: 8 }, () => new T.Vector4(0, 0, 0, 0)) }, uLo: { value: V3() }, uSc: { value: 1 },
