@@ -11,6 +11,10 @@ const KIT = {
   c: { u0: .451, al: 1.9, disp: [.3805, .6672, .5215, .807], mir: [.6449, .1915, .8151, .2926], side: [], w: 'wc', wh: [1.0, .134, .37], m: 'mb', gl: [.75, .88, 1], sl: 0xa8abb0, cuff: [.087, .81], bon: 2 },
   d: { u0: .456, al: 1.35, dial: [[.3831, .7204, .4368, .8465], [.4785, .7128, .5293, .8343]], mir: [.6198, .2485, .7712, .3366], side: [], w: 'wd', wh: [.985, .154, .417], m: 'ma', gl: [.85, .92, 1], sl: 0x4a5c74, cuff: [.084, .76], bon: 3 } };
 KIT.p = { ...KIT.d, gl: [.75, .88, 1], sl: 0x1b2333 }; // patrol car: computer, light and siren panel, radio
+// three box blurs of the depth plate (close to a Gaussian of about 2 % of its width)
+const smooth = d => { const w = d.width, h = d.height, r = Math.max(2, Math.round(w * .016)); let a = new Float32Array(w * h), b = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d.data[i * 4];
+  const run = (n, m, sn, sm) => { for (let j = 0; j < m; j++) { let s = 0; const at = i => a[j * sm + cl(i, 0, n - 1) * sn]; for (let i = -r; i <= r; i++) s += at(i); for (let i = 0; i < n; i++) { b[j * sm + i * sn] = s / (2 * r + 1); s += at(i + r + 1) - at(i - r); } } [a, b] = [b, a]; };
+  for (let k = 0; k < 3; k++) { run(w, h, 1, w); run(h, w, w, 1); } return a; };
 export const cockOf = c => ({ c0: 'a', c6: 'a', c5: 'c', c7: 'c', c8: 'd' })[c] || 'b';
 export const cockLoad = async k => { const K = KIT[k], o = { srgb: true }; const [p, d, w, m, dirt] = await Promise.all([tex(`cock/${k}.webp`, o), pixels(`cock/${k}_d.webp`), tex(`cock/${K.w}.webp`, o), tex(`cock/${K.m}.webp`, o), tex('cock/dirt.webp')]); return { k, p, d, w, m, dirt }; };
 const MAPF = '#include <map_fragment>\nvec3 cP=(uBI*vec4(vWp,1.)).xyz; float cS=cabin(cP); vec3 pl=diffuseColor.rgb; float lu=dot(pl,vec3(.3,.55,.15)); diffuseColor.rgb=pl*uAl/(1.+pl*1.6);';
@@ -24,7 +28,8 @@ export class Cockpit {
     const u = this.u = { uBI: { value: new T.Matrix4() }, uSd: { value: V(0, 1, 0) }, uE: { value: e }, uGlow: { value: V() }, uGc: { value: V() }, uAmb: { value: V() }, uRk: { value: 1 }, uDim: { value: 1 }, uPl: { value: V(0, 0, .3) } };
     const fw = V(0, -Math.sin(PIT), Math.cos(PIT)), up = V(0, Math.cos(PIT), Math.sin(PIT)); this.fw = fw; this.up = up;
     const P = this.P = (uu, vv, d, o = V()) => o.copy(fw).addScaledVector(up, (.5 - vv) * AR / F).add(V(-(uu - K.u0) / F, 0, 0)).multiplyScalar(d).add(e);
-    const dW = D.d.width, dH = D.d.height, A = D.d.data, dep = (a, b) => { const x = cl(a, 0, 1) * (dW - 1), y = cl(b, 0, 1) * (dH - 1), i = Math.min(dW - 2, x | 0), j = Math.min(dH - 2, y | 0), s = x - i, t = y - j, h = (i, j) => A[(j * dW + i) * 4] / 255; const v = (h(i, j) * (1 - s) + h(i + 1, j) * s) * (1 - t) + (h(i, j + 1) * (1 - s) + h(i + 1, j + 1) * s) * t; return 1 / (1 / FAR + (1 / NEAR - 1 / FAR) * v); };
+    const dW = D.d.width, dH = D.d.height, A = D.ds ||= smooth(D.d); // the eye never sits exactly in the photo's centre: a stepped depth map would ripple every edge
+    const dep = (a, b) => { const x = cl(a, 0, 1) * (dW - 1), y = cl(b, 0, 1) * (dH - 1), i = Math.min(dW - 2, x | 0), j = Math.min(dH - 2, y | 0), s = x - i, t = y - j, h = (i, j) => A[j * dW + i] / 255; const v = (h(i, j) * (1 - s) + h(i + 1, j) * s) * (1 - t) + (h(i, j + 1) * (1 - s) + h(i + 1, j + 1) * s) * t; return 1 / (1 / FAR + (1 / NEAR - 1 / FAR) * v); };
     const lit = (m, key, al, fn) => { m.fog = false; m.onBeforeCompile = s => { litUniforms(s); Object.assign(s.uniforms, u, { uAl: { value: al } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PAR).replace('#include <map_fragment>', MAPF)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.34,smoothstep(.16,.5,lu));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=.6*smoothstep(.3,.6,lu)*(1.-smoothstep(.05,.2,max(pl.r,max(pl.g,pl.b))-min(pl.r,min(pl.g,pl.b))));')
