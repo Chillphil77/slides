@@ -120,8 +120,10 @@ export class Gfx {
       { tC: U(null), tB: U(null), tS: U(null), tA: U(null), tR: U(null), tE: U(null), tG: U(null), tK: U(null), tDu: U(null), gm: U(new T.Vector4(0, -1, 0, 0)), ge: U(new T.Vector3()), kr: U(0), film: U(new T.Vector2(.85, .012)), asp: U(1), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(this.prevVP), carInv: U(this.carInv), carBox: U(new T.Vector3(1.15, 1.6, 2.6)), px: U(new T.Vector2()), time: U(0), near: U(.1), far: U(1), ...Object.fromEntries(Object.entries(this.fx).map(([k, v]) => [k, U(v)])) },
       { MB: q.mb, SHARP: 1, ...(q.ssr ? { SSR: 1 } : {}), ...(q.ao ? { AOC: 1 } : {}) });
   }
+  // phones report a turned screen before the page has its new shape: compare with what the canvas really measures
+  stale() { const w = this.canvas.clientWidth, h = this.canvas.clientHeight; return w > 0 && h > 0 && (Math.abs(w - this.cw) > 1 || Math.abs(h - this.ch) > 1); }
   resize() {
-    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, this.q.dpr) * this.scale;
+    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, this.q.dpr) * this.scale; this.cw = w; this.ch = h;
     this.w = Math.max(16, Math.round(w * d)); this.h = Math.max(16, Math.round(h * d)); this.r.setPixelRatio(1); this.r.setSize(this.w, this.h, false); this.aspect = w / h;
     for (const k of ['rt', 's0', 's1', 'a0', 'a1', 'g0', 'g1']) this[k]?.dispose(); this.b?.forEach(x => x.dispose());
     const mk = (w, h, o = {}) => new T.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: T.HalfFloatType, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, ...o });
