@@ -112,5 +112,5 @@ export class Car {
   // a knock at a point in car space pushes the body in and stays until it is repaired
   dent(x, y, z, d) { const D = this.u.uDn.value; x = Math.max(-this.W / 2, Math.min(this.W / 2, x)); z = Math.max(-this.L / 2, Math.min(this.L / 2, z)); let b = null, m = 1e9; for (const v of D) if (v.w > 0 && Math.hypot(v.x - x, v.z - z) < .55) b = v; if (b) { b.w = Math.min(.36, b.w + d * .6); b.x += (x - b.x) * .3; b.z += (z - b.z) * .3; return; } for (const v of D) if (v.w < m) { m = v.w; b = v; } if (m < d) b.set(x, y, z, Math.min(.32, d)); }
   heal() { for (const v of this.u.uDn.value) v.set(0, 0, 0, 0); }
-  dispose() { this.mat.dispose(); this.wmat.dispose(); this.gmat?.dispose(); }
+  dispose() { const p = this.plq; if (p) { p.q.geometry.dispose(); p.t.dispose(); p.bt.dispose(); p.m.dispose(); p.bk.dispose(); } this.mat.dispose(); this.wmat.dispose(); this.gmat?.dispose(); }
 }
