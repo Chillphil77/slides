@@ -1,8 +1,9 @@
 // Heavy crashes: the car leaves the ground, rolls in the air and lands on its wheels, its side or its roof.
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, G = 9.81, HC = .52;
 // i: closing speed m/s, px/pz: contact point. The harder the hit, the higher and the faster the roll.
+// o.tip: how easily the player's own car goes over (0 never, 1 rarely, 2 normal, 3 easily); every other car has none and counts as normal.
 export function launch(o, i, px, pz, min = 13) {
-  if (o.tum || o.no || i < min || Math.random() > (i - min + 3) / 9) return false; const k = cl((i - min) / 22, 0, 1), s = Math.sin(o.h), c = Math.cos(o.h), dx = px - o.x, dz = pz - o.z, lx = dx * c - dz * s, lz = dx * s + dz * c; const side = Math.abs(lx) > .25 ? Math.sign(lx) : Math.random() < .5 ? -1 : 1, fr = Math.abs(lz) / (o.Ln / 2) > .75;
+  if (o.tum || o.no || o.tip === 0) return false; if (o.tip == 1) min += 8; else if (o.tip == 3) min *= .62; if (i < min || Math.random() > (i - min + (o.tip == 1 ? 2 : 3)) / (o.tip == 1 ? 13 : o.tip == 3 ? 5 : 9)) return false; const k = cl((i - min) / 22, 0, 1), s = Math.sin(o.h), c = Math.cos(o.h), dx = px - o.x, dz = pz - o.z, lx = dx * c - dz * s, lz = dx * s + dz * c; const side = Math.abs(lx) > .25 ? Math.sign(lx) : Math.random() < .5 ? -1 : 1, fr = Math.abs(lz) / (o.Ln / 2) > .75;
   o.tum = { Y: (o.y || 0) + HC + .05, p: o.gp || 0, r: o.gr || 0, yv: 3 + k * 4.4 + Math.random(), wr: side * (2.6 + k * 3.2 + Math.random()), wp: (fr ? Math.sign(lz) : 0) * (.5 + k * 1.3), t: 0, rest: 0, flip: 0, f: 0 }; o.r += (Math.random() - .5) * 2.4; const v = Math.hypot(o.vx, o.vz), n = 5 + k * 5; if (v < n) { const q = v > .5 ? n / v : 0; if (q) { o.vx *= q; o.vz *= q; } } return true; }
 const PT = [];
 // one step; y(x, z) = ground height. Leaves o.y at the height of the wheels' ground plane.

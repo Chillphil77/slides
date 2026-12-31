@@ -83,7 +83,7 @@ export class Gfx {
         else if(drop>.01){ ln=lens(uv); vec2 u2=clamp(uv-ln*vec2(1./asp,1.)*2.2,.002,.998); if(glass>.5&&min(cab(uv),cab(u2))<1.6) ln=vec2(0.); else uv=u2; } vec2 p=uv; vec3 c;
         #if MB > 0
         float d=texture(tD,uv).r; vec3 P=wpos(uv,d); vec3 L=abs((carInv*vec4(P,1.)).xyz)-carBox; float isCar=step(max(L.x,max(L.y,L.z)),0.);
-        vec4 pp=pVP*vec4(P,1.); vec2 v=(uv-(pp.xy/pp.w*.5+.5))*blur*(1.-isCar); float l=length(v); v*=min(1.,.045/max(l,1e-5));
+        vec4 pp=pVP*vec4(P,1.); vec2 v=(uv-(pp.xy/pp.w*.5+.5))*blur*(1.-isCar); float l=length(v); v*=min(1.,.045*max(1.,blur/.5)/max(l,1e-5));
         float j=h12(gl_FragCoord.xy+time*13.)-.5; vec3 acc=vec3(0.); float w=0.;
         if(l>.0008){ for(int i=0;i<MB;i++){ float t=(float(i)+j+.5)/float(MB)-.5; vec2 q=uv+v*t; float sd=texture(tD,q).r; vec3 Q=wpos(q,sd); vec3 M=abs((carInv*vec4(Q,1.)).xyz)-carBox; float ww=max(M.x,max(M.y,M.z))<0.?0.:1.; acc+=tone(smp(q))*ww; w+=ww; } }
         c=w>0.?itone(acc/w):smp(uv);
