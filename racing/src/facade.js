@@ -123,4 +123,6 @@ export class Facades {
     for (const k in this.P) { const m = this.P[k]; m.visible = m.count > 0; if (!m.count) continue; for (const [a, z] of [[m.instanceMatrix, 16], [m.iR, 4], [m.iT, 4], [m.iG, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count * z); a.needsUpdate = true; } } }
 }
 // same choice in the wall shader: bay = (seed + i*7 + floor(i/3)*2) mod n
+// glass of a shop bay: left and right as fractions of the bay, bottom and top in metres above the foot of the wall
+export const opening = (D, b) => { const [x0, x1, , o] = b, X = x => cl((x - x0) / (x1 - x0), 0, 1), CR = .05; return [X(o[0]), X(o[1]), SHOP.y0 + Math.max(0, o[2] / D.H / (1 - CR)) * SHOP.h, SHOP.y0 + Math.min(.94, o[3] / D.H / (1 - CR)) * SHOP.h]; };
 export const bayOf = (s, i, n) => (s + i * 7 + Math.floor(i / 3) * 2) % n;
