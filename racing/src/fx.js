@@ -43,7 +43,7 @@ export class Splash {
         else { float dr=k>.5?2.4:.75,e=(1.-exp(-dr*t))/dr; float G=k>.5?1.6:9.8; P+=V*e; P.y-=G*(t-e)/dr; vec3 v=V*exp(-dr*t); v.y-=G*e; float s=iC.x+iC.y*t;
           vec3 E=normalize(cameraPosition-P); vec3 ax=k>.5?vec3(0.,1.,0.):normalize(v+1e-4); vec3 r=normalize(cross(ax,E)+1e-5); vec3 u=k>.5?cross(E,r):ax; float ln=k>.5?1.:1.+min(length(v)*.13,1.5);
           float a=k>.5?iC.w*6.283+t:0.; vec2 p=vec2(cos(a)*q.x-sin(a)*q.y,sin(a)*q.x+cos(a)*q.y); W=P+r*p.x*s+u*p.y*s*ln; vS.w=smoothstep(sy-.12,sy+.10,P.y)*(k>.5?pow(1.-vS.x,1.6)*smoothstep(0.,.15,vS.x):smoothstep(1.,.62,vS.x)); vS.w*=smoothstep(1.2,6.5,distance(P,cameraPosition))*.9+.1*smoothstep(.7,2.,distance(P,cameraPosition)); }
-        vP=W; gl_Position=projectionMatrix*viewMatrix*vec4(W,1.); }`;
+        vP=W; /* foam lies on a moving surface: pull it towards the eye along the line of sight so that no wave cuts it off */ if(k>1.5) W+=normalize(cameraPosition-W)*min(.25,distance(cameraPosition,W)*.2); gl_Position=projectionMatrix*viewMatrix*vec4(W,1.); }`;
     const F = `varying vec2 q; varying vec4 vS; varying vec3 vP; uniform vec3 am,sc,sd; uniform sampler2D tS,tF; float h(float x){ return fract(sin(x*91.17)*4375.5); }
       float cell(vec2 p,float c){ vec2 u=clamp(p*.5+.5,.01,.99); u.y=1.-u.y; return texture2D(tS,(vec2(mod(c,8.),floor(c/8.))+u)/vec2(8.,4.)).r; }
       void main(){ float t=vS.x,k=vS.y,s=vS.z; float r=length(q); if(r>1.42) discard; vec3 V=normalize(vP-cameraPosition); float back=max(dot(V,sd),0.); vec3 L=am+sc*(.22+.8*pow(back,5.)+2.6*pow(back,40.)); float a; vec3 c;
