@@ -2,7 +2,7 @@
 import * as T from 'three';
 export const TIERS = {
   low:   { dpr: 1.0, min: .6, msaa: 0, taa: 1, dof: 0, shadow: 1024, ssr: 0, mb: 0, ao: 0, cube: 0,   dist: 1400, bloom: 4, trees: .5, lod: 1 },
-  mid:   { dpr: 1.5, min: .7, msaa: 2, taa: 2, dof: 11, shadow: 1536, ssr: 14, mb: 5, ao: 6, gi: 5, cs: 0, cube: 96,  dist: 2200, bloom: 5, trees: .8, lod: 1 },
+  mid:   { dpr: 1.5, min: .7, msaa: 2, taa: 2, dof: 11, shadow: 1536, ssr: 14, mb: 5, ao: 6, gi: 5, cs: 5, cube: 128,  dist: 2200, bloom: 5, trees: .8, lod: 1 },
   high:  { dpr: 1.75, min: .8, msaa: 4, taa: 2, dof: 17, shadow: 2048, ssr: 24, mb: 8, ao: 9, gi: 8, cs: 8, cube: 256, dist: 3400, bloom: 6, trees: 1, lod: 0 },
   ultra: { dpr: 2.0, min: .9, msaa: 4, taa: 2, dof: 24, shadow: 4096, ssr: 40, mb: 12, ao: 14, gi: 12, cs: 12, cube: 256, dist: 5000, bloom: 6, trees: 1, lod: 0 },
 };
@@ -62,12 +62,12 @@ export class Gfx {
         o=vec4(s/w,smoothstep(.45,1.5,r/px.y)); }`, { tC: U(null), tD: U(null), px: U(new T.Vector2()), near: U(.1), far: U(1), zf: U(6), A: U(0), asp: U(1), cor: U(1) }, { DOF: Math.max(1, q.dof || 0) });
     // wide-screen lens: bright lamps draw a thin line of light across the picture
     this.mStk = pass(`uniform sampler2D t; uniform vec2 d; uniform float cut; void main(){ vec3 s=vec3(0.); float w=0.; for(int i=-8;i<9;i++){ float g=exp(-abs(float(i))*.30); vec3 c=min(texture(t,uv+d*float(i)).rgb,vec3(24.)); if(cut>0.){ float l=max(c.r,max(c.g,c.b)); c*=max(0.,l-cut)/max(l,1e-3); } s+=c*g; w+=g; } o=vec4(s/w,1.); }`, { t: U(null), d: U(new T.Vector2()), cut: U(0) });
-    this.mSSR = pass(`uniform sampler2D tC; ${recon} uniform vec3 eye; uniform float near,far,time; 
+    this.mSSR = pass(`uniform sampler2D tC; ${recon} uniform vec3 eye; uniform float near,far,time,fr; 
       float h12(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
       void main(){ float a=texture(tC,uv).a; float rf=1.-a; if(rf<.02||rf>1.01){ o=vec4(0.); return; }
         float d=texture(tD,uv).r; vec3 P=wpos(uv,d); vec3 V=normalize(P-eye); 
-        vec3 N=normalize(cross(dFdx(P),dFdy(P))); if(N.y<0.) N=-N; N=normalize(mix(N,vec3(0,1,0),.6));
-        vec3 Rr=reflect(V,N); float dist=length(P-eye); float st=.35+dist*.035; float j=h12(gl_FragCoord.xy+fract(time)*61.); 
+        vec3 N=normalize(cross(dFdx(P),dFdy(P))); if(dot(N,V)>0.) N=-N; float fl=smoothstep(.6,.8,N.y); N=normalize(mix(N,vec3(0,1,0),.6*fl)); float dist=length(P-eye); if(rf<.3&&dist>70.||fl<.5&&dist>60.){ o=vec4(0.); return; } float ro=(1.-rf)*(1.-rf); { float h1=h12(gl_FragCoord.yx+fr*7.13)-.5,h2=h12(gl_FragCoord.xy*1.7+fr*3.77)-.5; N=normalize(N+vec3(h1,0.,h2)*ro*.17*fl); }
+        vec3 Rr=reflect(V,N); float st=.35+dist*.035; float j=h12(gl_FragCoord.xy+fract(time)*61.); 
         vec3 q=P+N*.05; float t=0.; vec3 c=vec3(0.); float hit=0.; float ps=0.;
         for(int i=0;i<STEPS;i++){ float s=st*(i==0?(.3+j):1.); t+=s; q=P+N*.04+Rr*t; vec4 c4=VP*vec4(q,1.); if(c4.w<=0.) break; vec3 n=c4.xyz/c4.w*.5+.5; if(n.x<0.||n.x>1.||n.y<0.||n.y>1.) break;
           float sd=texture(tD,n.xy).r; float zs=2.*near*far/(far+near-(sd*2.-1.)*(far-near)); float th=c4.w-zs;
@@ -75,17 +75,20 @@ export class Gfx {
             vec2 e=smoothstep(vec2(0.),vec2(.08),n.xy)*smoothstep(vec2(0.),vec2(.08),1.-n.xy); hit=e.x*e.y; c=min(texture(tC,n.xy).rgb,vec3(14.)); break; }
           ps=t; st*=1.16; }
         float fr=.05+.95*pow(1.-max(dot(-V,N),0.),4.); o=vec4(c*hit,hit)*rf*fr; }`,
-      { tC: U(null), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(null), eye: U(new T.Vector3()), near: U(.1), far: U(1), time: U(0) }, { STEPS: Math.max(1, q.ssr) });
+      { tC: U(null), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(null), eye: U(new T.Vector3()), near: U(.1), far: U(1), time: U(0), fr: U(0) }, { STEPS: Math.max(1, q.ssr) });
     // half-resolution light pass: r ambient occlusion, g fine shadow towards the sun, b/a light bounced off lit things nearby (brightness, warmth)
-    this.mAO = pass(`${recon} uniform sampler2D tC; uniform vec3 eye; uniform vec2 px; uniform float ph; uniform vec4 sun;
+    this.mAO = pass(`${recon} uniform sampler2D tC; uniform vec3 eye; uniform vec2 px; uniform float ph,fr; uniform vec4 sun;
       float h12(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
       void main(){ float d=texture(tD,uv).r; o=vec4(1.,1.,0.,0.); if(d>=1.) return; vec3 P=wpos(uv,d); float z=length(P-eye); if(z>220.) return;
         vec3 l=wpos(uv-vec2(px.x,0.),texture(tD,uv-vec2(px.x,0.)).r)-P,r=wpos(uv+vec2(px.x,0.),texture(tD,uv+vec2(px.x,0.)).r)-P,b=wpos(uv-vec2(0.,px.y),texture(tD,uv-vec2(0.,px.y)).r)-P,t=wpos(uv+vec2(0.,px.y),texture(tD,uv+vec2(0.,px.y)).r)-P;
         vec3 X=dot(l,l)<dot(r,r)?-l:r,Y=dot(b,b)<dot(t,t)?-b:t; vec3 N=normalize(cross(X,Y)); if(dot(N,P-eye)>0.) N=-N;
-        float n0=h12(gl_FragCoord.xy),a0=n0*6.2831853,asp=px.x/px.y;
-        if(z<130.){ float R=1.15+z*.012; float sr=min(R*ph/z,.16),s=0.;
-          for(int i=0;i<AO;i++){ float k=(float(i)+.5+fract(a0*3.7)*.5)/float(AO); float a=a0+float(i)*2.39996; vec2 q=uv+vec2(cos(a)*asp,sin(a))*sr*k; vec3 v=wpos(q,texture(tD,q).r)-P; float vv=dot(v,v); float f=max(0.,1.-vv/(R*R*1.7)); s+=f*max(0.,dot(v,N)-.012*z*.35-.015)/(sqrt(vv)+.05); }
-          o.r=mix(clamp(1.-s*2.5/float(AO),0.,1.),1.,smoothstep(70.,125.,z)); }
+        float n0=h12(gl_FragCoord.xy+fr*5.588238),n1=fract(n0*7.77+fr*.618),a0=n0*6.2831853,asp=px.x/px.y;
+        if(z<130.){ // horizons to both sides of each slice: how much of the sky over this spot is really open
+          float R=1.5+z*.016,sr=min(R*ph/z,.20),s=0.; vec3 V3=(eye-P)/z,cx=normalize(wpos(uv+vec2(.01,0.),d)-P),cy=normalize(wpos(uv+vec2(0.,.01),d)-P); float bi=.018+z*.0007;
+          for(int i=0;i<SL;i++){ float f=(float(i)+n0)*3.14159/float(SL); vec2 om=vec2(cos(f),sin(f)); vec3 D3=cx*om.x+cy*om.y,ax=normalize(cross(D3,V3)),oD=D3-dot(D3,V3)*V3,pN=N-ax*dot(N,ax); float pl=length(pN)+1e-5,cn=clamp(dot(pN,V3)/pl,0.,1.),n=sign(dot(oD,pN))*acos(cn); vec2 h=vec2(0.);
+            for(int e=0;e<2;e++){ float sg=e==0?-1.:1.,lo=cos(n+sg*1.5708),hc=lo; for(int j=0;j<ST;j++){ float k=(float(j)+.25+.75*n1)/float(ST); k*=k; vec2 q=uv+sg*vec2(om.x*asp,om.y)*max(sr*k,px.y*(1.+float(j))); if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) break; vec3 v=wpos(q,texture(tD,q).r)-P; float l2=length(v)+1e-4,w=clamp((1.-l2/R)*1.7,0.,1.); hc=max(hc,mix(lo,dot(v,V3)/l2-bi,w)); } float a=sg*acos(clamp(hc,-1.,1.)); h[e]=n+clamp(a-n,-1.5708,1.5708); }
+            s+=pl*.25*(2.*cn+2.*(h.x+h.y)*sin(n)-cos(2.*h.x-n)-cos(2.*h.y-n)); }
+          o.r=mix(clamp(s/float(SL)*1.04,0.,1.),1.,smoothstep(70.,125.,z)); }
         #if GI > 0
         { float R=5.+z*.05,sr=min(R*ph/z,.42); vec3 g=vec3(0.);
           for(int i=0;i<GI;i++){ float k=(float(i)+fract(n0*7.31+.13))/float(GI); float a=a0*1.7+float(i)*2.39996; vec2 q=uv+vec2(cos(a)*asp,sin(a))*sr*(.06+.94*k*k); if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) continue; float qd=texture(tD,q).r; if(qd>=1.) continue; vec3 v=wpos(q,qd)-P; float vv=dot(v,v),c=dot(v,N)/(sqrt(vv)+.02); g+=min(texture(tC,q).rgb,vec3(5.))*max(0.,c-.06)*max(0.,1.-vv/(R*R*2.))*(.35+.65*k); }
@@ -94,7 +97,9 @@ export class Gfx {
         #if CS > 0
         if(sun.w>0.){ float nl=dot(N,sun.xyz); if(nl>.02){ float L=.32+z*.022; vec3 p0=P+N*(.012+z*.0011); float jt=fract(n0*3.17+.4); for(int i=0;i<CS;i++){ float k=(float(i)+.35+jt*.65)/float(CS); vec4 c=VP*vec4(p0+sun.xyz*L*k*k,1.); if(c.w<=0.) break; vec2 q=c.xy/c.w*.5+.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) break; float zq=length(wpos(q,texture(tD,q).r)-eye),zp=length(p0+sun.xyz*L*k*k-eye); float th=zp-zq; if(th>.006+z*.0012&&th<.22+z*.02){ o.g=1.-smoothstep(0.,.10,nl)*(1.-smoothstep(150.,215.,z))*(1.-.45*k); break; } } } }
         #endif
-      }`, { tC: U(null), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(null), eye: U(new T.Vector3()), px: U(new T.Vector2()), ph: U(1), sun: U(new T.Vector4()) }, { AO: Math.max(1, q.ao), GI: q.gi || 0, CS: q.cs || 0 });
+      }`, { tC: U(null), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(null), eye: U(new T.Vector3()), px: U(new T.Vector2()), ph: U(1), fr: U(0), sun: U(new T.Vector4()) }, { SL: q.ao > 10 ? 3 : 2, ST: q.ao > 10 ? 4 : q.ao > 7 ? 3 : 2, GI: q.gi || 0, CS: q.cs || 0 });
+    // the same for the half-size passes: each frame looks in other directions, the frames before fill in the rest
+    this.mTmp = pass(`uniform sampler2D tN,tO; ${recon} uniform vec2 px; uniform float k; void main(){ vec4 c=texture(tN,uv); if(k>=1.){ o=c; return; } vec4 a=c,b=c,m=c,s=c*c; for(int i=0;i<8;i++){ float f=float(i)*.7854; vec4 t=texture(tN,uv+vec2(cos(f),sin(f))*px*1.6); m+=t; s+=t*t; } m/=9.; s=sqrt(max(s/9.-m*m,0.))*1.5+.004; vec4 p=pVP*vec4(wpos(uv,texture(tD,uv).r),1.); vec2 q=p.xy/p.w*.5+.5; if(p.w<=0.||q.x<0.||q.y<0.||q.x>1.||q.y>1.){ o=m; return; } o=mix(clamp(texture(tO,q),m-s,m+s),c,k); }`, { tN: U(null), tO: U(null), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(this.prevVP), px: U(new T.Vector2()), k: U(1) });
     this.mAB = pass(`uniform sampler2D t,tD; uniform vec2 d; uniform vec2 nf; float zl(vec2 u){ return nf.x*nf.y/(nf.y-texture(tD,u).r*(nf.y-nf.x)); } void main(){ vec4 s=texture(t,uv)*.3; float z=zl(uv),w=.3; for(int i=1;i<4;i++){ float g=i==1?.24:i==2?.16:.10; for(int j=-1;j<2;j+=2){ vec2 q=uv+d*float(i*j); float k=g*max(0.,1.-abs(zl(q)-z)/(.25+z*.03)); s+=texture(t,q)*k; w+=k; } } o=s/w; }`, { t: U(null), tD: U(null), d: U(new T.Vector2()), nf: U(new T.Vector2(.1, 1)) });
     // light shafts: bright sky smeared away from the sun
     this.mRay = pass(`uniform sampler2D tC,tD; uniform vec3 sp; uniform float time; void main(){ vec2 d=sp.xy-uv; float l=length(d); d*=min(1.,.55/max(l,1e-4))/14.; float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 c=vec3(0.); float w=1.,s=0.; for(int i=0;i<14;i++){ vec2 q=uv+d*(float(i)+j); s+=w; if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.&&texture(tD,q).r>=1.){ vec3 k=min(texture(tC,q).rgb,vec3(5.)); c+=k*w*smoothstep(.55,.0,distance(q,sp.xy)); } w*=.93; } o=vec4(c/s*sp.z*smoothstep(1.15,.1,l),1.); }`, { tC: U(null), tD: U(null), sp: U(new T.Vector3()), time: U(0) });
@@ -168,12 +173,12 @@ export class Gfx {
   resize() {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, this.q.dpr) * this.scale; this.cw = w; this.ch = h;
     this.w = Math.max(16, Math.round(w * d)); this.h = Math.max(16, Math.round(h * d)); this.r.setPixelRatio(1); this.r.setSize(this.w, this.h, false); this.aspect = w / h;
-    for (const k of ['rt', 's0', 's1', 'a0', 'a1', 'g0', 'g1', 'h0', 'h1', 'f0', 'k0', 'k1']) this[k]?.dispose(); this.b?.forEach(x => x.dispose());
+    for (const k of ['rt', 's0', 's1', 's2', 's3', 'a0', 'a1', 'a2', 'a3', 'g0', 'g1', 'h0', 'h1', 'f0', 'k0', 'k1']) this[k]?.dispose(); this.b?.forEach(x => x.dispose());
     const mk = (w, h, o = {}) => new T.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: T.HalfFloatType, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, ...o });
     this.rt = mk(this.w, this.h, { depthBuffer: true, samples: this.q.msaa }); this.rt.depthTexture = new T.DepthTexture(this.w, this.h, T.UnsignedIntType); this.rt.depthTexture.minFilter = this.rt.depthTexture.magFilter = T.NearestFilter;
     if (this.q.taa) { this.h0 = mk(this.w, this.h); this.h1 = mk(this.w, this.h); this.hk = 0; } if (this.q.dof) { this.f0 = mk(this.w / 2, this.h / 2); this.k0 = mk(this.w / 8, this.h / 8); this.k1 = mk(this.w / 8, this.h / 8); }
-    if (this.q.ssr) { this.s0 = mk(this.w / 2, this.h / 2); this.s1 = mk(this.w / 2, this.h / 2); }
-    if (this.q.ao) { this.a0 = mk(this.w / 2, this.h / 2); this.a1 = mk(this.w / 2, this.h / 2); this.g0 = mk(this.w / 5, this.h / 5); this.g1 = mk(this.w / 5, this.h / 5); }
+    if (this.q.ssr) { this.s0 = mk(this.w / 2, this.h / 2); this.s1 = mk(this.w / 2, this.h / 2); this.s2 = mk(this.w / 2, this.h / 2); this.s3 = mk(this.w / 2, this.h / 2); }
+    if (this.q.ao) { this.a0 = mk(this.w / 2, this.h / 2); this.a1 = mk(this.w / 2, this.h / 2); this.a2 = mk(this.w / 2, this.h / 2); this.a3 = mk(this.w / 2, this.h / 2); this.g0 = mk(this.w / 5, this.h / 5); this.g1 = mk(this.w / 5, this.h / 5); }
     this.b = []; let bw = this.w / 2, bh = this.h / 2; for (let i = 0; i < this.q.bloom; i++) { this.b.push(mk(bw, bh)); bw /= 2; bh /= 2; }
   }
   blit(m, rt) { this.fs.material = m; this.r.setRenderTarget(rt); this.r.render(this.fsScene, this.fsCam); }
@@ -182,18 +187,18 @@ export class Gfx {
     if (taa) { const j = HAL[this.fn++ % 8], e = cam.projectionMatrix.elements; e[8] += (j[0] - .5) * 2 / this.w; e[9] += (j[1] - .5) * 2 / this.h; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
     r.setRenderTarget(this.rt); r.autoClear = true; r.setClearColor(0, 1); r.render(scene, cam); r.autoClear = false;
     this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const D = this.rt.depthTexture; let C = this.rt.texture;
-    const O = this.mOut.uniforms, iv = O.iVP.value.copy(this.vp).invert(), wet = this.fx.wet > .02 && this.q.ssr;
+    const O = this.mOut.uniforms, iv = O.iVP.value.copy(this.vp).invert(), wet = !!this.q.ssr, fr = taa ? this.fn % 16 : 0, old = this.cut ? 0 : 1, acc = (src, a, b, k) => { const u = this.mTmp.uniforms; u.tN.value = src.texture; u.tO.value = this[a].texture; u.tD.value = D; u.iVP.value = iv; u.px.value.set(2 / this.w, 2 / this.h); u.k.value = old && this.acN > 1 ? k : 1; this.blit(this.mTmp, this[b]); [this[a], this[b]] = [this[b], this[a]]; return this[a].texture; }; this.acN = old ? (this.acN || 0) + 1 : 1;
     if (taa) { const u = this.mTAA.uniforms; u.tC.value = C; u.tH.value = this.h0.texture; u.tD.value = D; u.iVP.value = iv; u.carMv.value.multiplyMatrices(this.carP, this.carInv); u.px.value.set(1 / this.w, 1 / this.h); u.k.value = Math.max(.09, 1 / ++this.hk); this.blit(this.mTAA, this.h1); [this.h0, this.h1] = [this.h1, this.h0]; C = this.h0.texture; }
     const lens = this.q.dof && this.fx.dof > 0; if (lens) { const u = this.mDof.uniforms; u.tC.value = C; u.tD.value = D; u.px.value.set(1 / this.w, 1 / this.h); u.near.value = cam.near; u.far.value = cam.far; u.zf.value = this.fx.focus || 6; u.A.value = this.fx.dof; u.asp.value = this.aspect; this.blit(this.mDof, this.f0); O.tF.value = this.f0.texture; }
-    if (wet) { const u = this.mSSR.uniforms; u.tC.value = C; u.tD.value = D; u.iVP.value = iv; u.eye.value.setFromMatrixPosition(cam.matrixWorld); u.near.value = cam.near; u.far.value = cam.far; u.time.value = time; this.blit(this.mSSR, this.s0);
-      const b = this.mBlur.uniforms; b.t.value = this.s0.texture; b.d.value.set(0, 3.2 / this.h); this.blit(this.mBlur, this.s1); b.t.value = this.s1.texture; b.d.value.set(1.4 / this.w, 0); this.blit(this.mBlur, this.s0); }
-    if (this.q.ao) { const u = this.mAO.uniforms; u.tC.value = C; u.tD.value = D; u.sun.value.set(this.sun.x, this.sun.y, this.sun.z, this.sunL?.intensity > 3 ? 1 : 0); u.iVP.value = iv; u.eye.value.setFromMatrixPosition(cam.matrixWorld); u.px.value.set(1.5 / this.w, 1.5 / this.h); u.ph.value = .5 / Math.tan(cam.fov * Math.PI / 360); this.blit(this.mAO, this.a0); const b = this.mAB.uniforms; b.tD.value = D; b.nf.value.set(cam.near, cam.far); b.t.value = this.a0.texture; b.d.value.set(2 / this.w, 0); this.blit(this.mAB, this.a1); b.t.value = this.a1.texture; b.d.value.set(0, 2 / this.h); this.blit(this.mAB, this.a0); O.tA.value = this.a0.texture;
+    if (wet) { const u = this.mSSR.uniforms; u.tC.value = C; u.tD.value = D; u.iVP.value = iv; u.eye.value.setFromMatrixPosition(cam.matrixWorld); u.near.value = cam.near; u.far.value = cam.far; u.time.value = taa ? 0 : time; u.fr.value = fr; this.blit(this.mSSR, this.s0); const sr = acc(this.s0, 's2', 's3', .14);
+      const b = this.mBlur.uniforms; b.t.value = sr; b.d.value.set(0, 3.2 / this.h); this.blit(this.mBlur, this.s1); b.t.value = this.s1.texture; b.d.value.set(1.4 / this.w, 0); this.blit(this.mBlur, this.s0); }
+    if (this.q.ao) { const u = this.mAO.uniforms; u.tC.value = C; u.tD.value = D; u.sun.value.set(this.sun.x, this.sun.y, this.sun.z, this.sunL?.intensity > 3 ? 1 : 0); u.iVP.value = iv; u.eye.value.setFromMatrixPosition(cam.matrixWorld); u.px.value.set(1.5 / this.w, 1.5 / this.h); u.ph.value = .5 / Math.tan(cam.fov * Math.PI / 360); u.fr.value = fr; this.blit(this.mAO, this.a0); const ar = acc(this.a0, 'a2', 'a3', .12); const b = this.mAB.uniforms; b.tD.value = D; b.nf.value.set(cam.near, cam.far); b.t.value = ar; b.d.value.set(2 / this.w, 0); this.blit(this.mAB, this.a1); b.t.value = this.a1.texture; b.d.value.set(0, 2 / this.h); this.blit(this.mAB, this.a0); O.tA.value = this.a0.texture;
       const g = this.mRay.uniforms, S = this.sv.copy(this.sun).transformDirection(cam.matrixWorldInverse); const on = this.fx.shaft > .01 && S.z < -.2; this.sp4.set(S.x, S.y, S.z, 0).applyMatrix4(cam.projectionMatrix); g.sp.value.set(this.sp4.x / this.sp4.w * .5 + .5, this.sp4.y / this.sp4.w * .5 + .5, on ? Math.min(1, (-S.z - .2) * 3) : 0); if (on) { g.tC.value = C; g.tD.value = D; this.blit(this.mRay, this.g0); const b = this.mBlur.uniforms; b.t.value = this.g0.texture; b.d.value.set(5 / this.w, 0); this.blit(this.mBlur, this.g1); b.t.value = this.g1.texture; b.d.value.set(0, 5 / this.h); this.blit(this.mBlur, this.g0); } O.tR.value = on ? this.g0.texture : null; this.raysOn = on; }
     let src = C; const n = this.b.length; this.b.forEach((t, i) => { const u = this.mDown.uniforms; u.t.value = src; u.px.value.set(1 / (i ? this.b[i - 1].width : this.w), 1 / (i ? this.b[i - 1].height : this.h)); u.first.value = i ? 0 : 1; this.blit(this.mDown, t); src = t.texture; });
     const stk = this.q.dof && this.fx.streak > 0; if (stk) { const u = this.mStk.uniforms, s = this.b[2]; u.t.value = s.texture; u.cut.value = 1.4; u.d.value.set(1.3 / s.width, 0); this.blit(this.mStk, this.k0); u.t.value = this.k0.texture; u.cut.value = 0; u.d.value.set(5.2 / s.width, 0); this.blit(this.mStk, this.k1); O.tL.value = this.k1.texture; }
     for (let i = n - 2; i >= 0; i--) { const u = this.mUp.uniforms; u.t.value = this.b[i + 1].texture; u.px.value.set(1 / this.b[i + 1].width, 1 / this.b[i + 1].height); this.blit(this.mUp, this.b[i]); }
     O.tC.value = C; O.tD.value = D; O.tB.value = this.b[0].texture; O.tS.value = wet ? this.s0.texture : null; O.time.value = time % 1000; O.px.value.set(1 / this.w, 1 / this.h);
-    for (const k in this.fx) if (typeof this.fx[k] == 'number') O[k].value = this.fx[k]; if (!this.raysOn) O.shaft.value = 0; O.asp.value = this.aspect; O.near.value = cam.near; O.far.value = cam.far; O.wet.value = wet ? this.fx.wet : 0;
+    for (const k in this.fx) if (typeof this.fx[k] == 'number') O[k].value = this.fx[k]; if (!this.raysOn) O.shaft.value = 0; O.asp.value = this.aspect; O.near.value = cam.near; O.far.value = cam.far; O.wet.value = wet ? 1 : 0;
     if (this.fx.ae > 0) { const u = this.mEye.uniforms, dt = Math.min(.1, Math.max(0, time - (this.et || 0))); u.tC.value = C; u.tD.value = D; u.near.value = cam.near; u.far.value = cam.far; u.tP.value = this.e[0].texture; u.k.value = this.cut || !this.eon ? 1 : 1 - Math.exp(-dt * 1.7); this.eon = 1; this.blit(this.mEye, this.e[1]); this.e.reverse(); O.tE.value = this.e[0].texture; } else this.eon = 0; this.et = time;
     if (!lens) O.dof.value = 0; if (!stk) O.streak.value = 0; this.cut = false;
     this.blit(this.mOut, null); this.prevVP.copy(this.vpU); this.carP.copy(this.carM);
