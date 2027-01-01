@@ -11,7 +11,7 @@ export class Quay {
   constructor(W, gp, gmat) {
     this.W = W; this.m = gmat; this.near = { value: 0 }; this.R = W.q.lod ? W.q.gi ? 44 : 32 : 60; this.C = []; this.K = new Map(); this.t = 0; this.dir = W.sunDir; const wall = [], rail = [];
     for (const p of gp) { const u = new Uint16Array(p.vb.buffer, p.vb.byteOffset, p.nv * 8), w = new Int16Array(p.vb.buffer, p.vb.byteOffset, p.nv * 8), k = p.sc / 65535, I = p.ib, P = i => [u[i * 8] * k + p.lo[0], u[i * 8 + 1] * k + p.lo[1], u[i * 8 + 2] * k + p.lo[2], w[i * 8 + 6] / 60, w[i * 8 + 7] / 60]; for (let i = 0; i < I.length; i += 3) { const l = p.vb[I[i] * 16 + 6]; if (l != 3 && l != 5) continue; (l == 3 ? wall : rail).push([P(I[i]), P(I[i + 1]), P(I[i + 2])]); } }
-    this.runs(wall, 0); this.runs(rail, 1); this.rm = this.railMat();
+    W.wl = wall; this.runs(wall, 0); this.runs(rail, 1); this.rm = this.railMat();
   }
   // triangles -> quads with a top edge -> chains with a running length u
   runs(Q, rail) { const S = new Map(), key = p => `${p[0].toFixed(1)},${p[2].toFixed(1)},${p[3].toFixed(1)}`; for (const t of Q) { const top = t.filter(p => p[4] < .02), bot = t.filter(p => p[4] >= .02); if (top.length != 2) continue; let [a, b] = top; if (a[3] > b[3]) [a, b] = [b, a]; if (b[3] - a[3] < .03 || b[3] - a[3] > 30) continue; const n = (() => { const [p, q, r] = t, ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2]; return [uy * vz - uz * vy, ux * vy - uy * vx]; })(), dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz); if (L < .03) continue; const s = n[0] * -dz + n[1] * dx > 0 ? 1 : -1, k = key(a) + key(b); if (S.has(k)) continue; S.set(k, { a, b, n: [-dz / L * s, dx / L * s], h: bot[0][4] }); }
