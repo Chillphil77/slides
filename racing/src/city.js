@@ -1,6 +1,6 @@
 // Free-roam city: real street network, drivable everywhere, with traffic, trams, pedestrians, signals and street furniture.
 import { roofKit } from './roofs.js'; import * as T from 'three'; import { lampFx, lampState, FLICK } from './lamplight.js'; import { propDecals, signDecals, decalPool } from './graffiti.js'; import { treePits } from './deco.js'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { World, TOD, patch, WP, reachOf, NOISE, RAIN, PUDDLE, HEX, GRID, WIND, windU, WEAR, wearU, SWELL, swAmp } from './world.js'; import { own, mesh, tex, hdr, json, pixels } from './load.js'; import { lit, LITPARS } from './car.js'; import { collide } from './sim.js'; import { ads, ADGL } from './ads.js';
+import { World, TOD, patch, WP, reachOf, NOISE, RAIN, PUDDLE, HEX, GRID, WIND, windU, WEAR, wearU, SWELL, swAmp, roomU, ROOM } from './world.js'; import { own, mesh, tex, hdr, json, pixels } from './load.js'; import { lit, LITPARS } from './car.js'; import { collide } from './sim.js'; import { ads, ADGL } from './ads.js';
 import { tunnelPrep, tunnelBuild } from './tunnel.js'; import { People } from './people.js'; import { lanes } from './lanes.js'; import { routeInit, routeBuild } from './route.js';
 import { Traffic, bikes } from './traffic.js'; import { rampBuild } from './ramps.js'; import { BUILD, steelMats } from './monu.js'; import { statues } from './stat.js'; import { station, stationCut } from './station.js';
 import { annex } from './annex.js'; import { euCut, euBuild, euStep, euTrees, euStreet, EUGL } from './europa.js'; import { SU, STK_V, STK_B, STK_P, stickAt, stickD } from './stick.js'; import { signKits, namePlate } from './signs.js'; import { flagKits, placeFlags, FL_REACH } from './flags.js'; import { fences, FN_LIGHT, FN_REACH, FN_RAD } from './fence.js'; import { street, dress, sitePatches, dent, DENT_V, DENT_B, DENT_P, DENT_N, DENT_C, X_LIGHT, X_REACH, X_RAD } from './street.js';
@@ -108,7 +108,7 @@ export class City extends World {
   ground(gp, mp, X) {
     const C = this.C, t = this.track, sd = own(new T.DataTexture(t.D, t.sx, t.sz, T.RGFormat)); sd.minFilter = sd.magFilter = T.LinearFilter; sd.unpackAlignment = 1; sd.needsUpdate = true; this.sdT = sd;  const cs = { zurich: 0, nyc: 1, tokyo: 2, paris: 3, rome: 4 }[this.id];
     const U = { uSd: { value: sd }, uSp: { value: X.splat }, uA: { value: X.asp }, uN: { value: X.aspN }, uP: { value: X.pav }, uPn: { value: X.pavN }, uQ: { value: X.crk }, uCo: { value: X.cob }, uG: { value: X.gr }, uWet: this.wetU, uTm: this.time, uRain: this.rnU, uHc: { value: X.hCo }, uHp: { value: X.hPa }, uSunD: { value: this.sunDir } }, PM = this.q.lod ? (this.q.gi ? 6 : 3) : 14;
-    const mk = off => patch(new T.MeshStandardMaterial({ roughness: .9, polygonOffset: off, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), 'cgr' + cs + '_' + PM, s => { Object.assign(s.uniforms, U); WP(s);
+    const mk = off => patch(new T.MeshStandardMaterial({ roughness: .9, polygonOffset: off, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), 'cgr' + cs + '_' + PM, s => { Object.assign(s.uniforms, U, { uRr: roomU.r, uRd: roomU.d, uRoC: roomU.c }); WP(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + ROOM);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aL,aS; attribute vec2 aU; varying vec2 vU; flat varying vec2 vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU=aU/60.; vK=vec2(aL,aS);');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n#define CS ${cs}\nvarying vec3 vW; varying vec2 vU; flat varying vec2 vK; uniform sampler2D uSd,uSp,uA,uN,uP,uPn,uQ,uCo,uG; uniform float uWet,uTm,uRain; float gPd=0.,gGk=0.,gR,gCo,gDr=0.,kQ=0.; vec3 gN; ${LITPARS} ${NOISE} ${SWELL} ${RAIN} ${PUDDLE} ${HEX} ${QTAB}
         #define swAm ${swAmp(this.id).toFixed(2)}
@@ -131,7 +131,7 @@ export class City extends World {
         float sgd(vec2 p,vec2 a,vec2 b){ vec2 d=b-a; return distance(p,a+d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); }
         ${cs == 0 ? EUGL : ''}
         float jnt(vec2 p,float w){ vec2 f=abs(fract(p)-.5),a=fwidth(p); vec2 j=smoothstep(.5-w-a,vec2(.5-w*.4),f)*clamp(w*3./max(a,vec2(1e-4)),0.,1.); return max(j.x,j.y); }`)
-      .replace('#include <map_fragment>', `int k=int(vK.x+.5); int c=int(vK.y+.5); vec2 q=vW.xz; vec2 sq=(q-uLA.xy)*uLA.zw; vec3 sp=texture2D(uSp,sq).rgb; float dr=(texture2D(uSd,sq).r*255.-128.)/12.; float ds=length(vViewPosition);
+      .replace('#include <map_fragment>', `if(inRoom(vW,-.02)) discard; int k=int(vK.x+.5); int c=int(vK.y+.5); vec2 q=vW.xz; vec2 sq=(q-uLA.xy)*uLA.zw; vec3 sp=texture2D(uSp,sq).rgb; float dr=(texture2D(uSd,sq).r*255.-128.)/12.; float ds=length(vViewPosition);
 #if CS==0
 if(k==1&&euAx(q)<24.){ float we=(texture2D(uSd,sq).g*255.-128.)/12.; if(we>7.1){ k=0; sp.r=0.; } }
 #endif
