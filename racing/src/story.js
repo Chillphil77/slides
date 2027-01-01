@@ -36,7 +36,7 @@ export class Story {
   hero(k, d) { const h = this.h; return h ? this.talk(h == 'g' ? 'ru' : 'ni', k, HEROES[h].n, 1, d) : Promise.resolve(0); }
   caller(k, d) { return this.talk(this.h == 'g' ? 'cr' : 'ca', k, L(X.unk), 0, d); }
   // one-liners: never twice in a row, never over somebody else
-  say(ev, { d = 0, p = 1, cd = 75 } = {}) { if (!this.h || Math.random() > p) return; const now = performance.now() / 1000; if (now < (this.cd[ev] || 0) || now < this.cg) return; this.cd[ev] = now + cd; this.q = { k: pick(ALT[ev] || [ev]), at: this.T + d, end: this.T + d + 6 }; }
+  say(ev, { d = 0, p = 1, cd = 75 } = {}) { if (!this.h || Math.random() > p) return; const now = performance.now() / 1000; if (now < (this.cd[ev] || 0) || now < this.cg) return; this.cd[ev] = now + cd; this.q = { k: pick((ALT[ev] || [ev]).filter(k => k != 'crash2' || this.g.world?.free)), at: this.T + d, end: this.T + d + 6 }; }
   // ---------- while driving
   step(dt) { const g = this.g, W = g.world; if (this.W != W) { this.W = W; this.T = 0; this.q = null; this.bill0 = 0; this.cj = null; this.fa = 0; this.n = 0; } this.T += dt; const q = this.q; if (q && this.T > q.at) { if (this.T > q.end) this.q = null; else if (!this.busy) { this.q = null; this.cg = performance.now() / 1000 + 13; this.hero(q.k); } } const v = g.me.v; if (v.speed > 46 && !g.foot?.on) { if ((this.fa += dt) > 1.5) { this.fa = -60; this.say('fast', { p: .7, cd: 240 }); } } else if (this.fa > 0) this.fa = 0; if (!this.city) return; const J = g.jobs, P = J.ph, S = this.S;
     if (S.ch == 0 && S.p < S.a && !this.bill0 && this.T > 7 && P.free && !P.cur && !this.busy) { this.bill0 = 1; this.bill(); P.nx = 11; if (J.pz?.can) P.want = 'pizza'; this.say('bill', { d: 1.6, cd: 400 }); } this.cust(dt); }
