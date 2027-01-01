@@ -16,8 +16,8 @@ export const TOD = {
   morning: { sky: 'morning', sun: [1, .86, .68], I: 6.5, el: 14, exp: .74, fog: [.80, .84, .90], fs: [.55, .38, .2], fd: 1, env: 1, lamp: 0, win: .08, head: 0, wet: 0 },
   noon:    { sky: 'noon', sun: [1, .925, .80], I: 11.5, exp: .57, skyM: 1.55, fog: [.70, .78, .88], fs: [.42, .34, .24], fd: .95, env: 1.55, lamp: 0, win: 0, head: 0, wet: 0 },
   golden:  { sky: 'golden', sun: [1, .62, .32], I: 10, el: 9, exp: .52, fog: [.52, .42, .38], fs: [1.45, .68, .24], fd: .9, env: 1.6, lamp: .12, win: .2, head: 1, wet: 0, skyM: .50 },
-  dusk:    { sky: 'dusk', sun: [1, .55, .42], I: 1.6, el: 6, exp: .62, fog: [.30, .27, .40], fs: [.9, .4, .3], fd: .8, env: .75, lamp: 2.2, win: .42, head: 1, wet: .55 },
-  night:   { sky: 'night', sun: [.55, .68, 1], I: .32, el: 38, exp: 1.12, fog: [.050, .050, .072], fs: [0, 0, 0], fd: .9, env: .19, lamp: 4.2, win: .62, head: 1, wet: .8, skyK: .10 },
+  dusk:    { sky: 'dusk', sun: [1, .55, .42], I: 1.6, el: 6, exp: .62, fog: [.30, .27, .40], fs: [.9, .4, .3], fd: .8, env: .75, lamp: 2.2, win: .58, head: 1, wet: .55 },
+  night:   { sky: 'night', sun: [.55, .68, 1], I: .32, el: 38, exp: 1.12, fog: [.050, .050, .072], fs: [0, 0, 0], fd: .9, env: .19, lamp: 4.2, win: .9, head: 1, wet: .8, skyK: .10 },
   rain:    { sky: 'overcast', sun: [.9, .95, 1], I: 1.2, el: 45, exp: .70, fog: [.50, .54, .60], fs: [0, 0, 0], fd: 2.3, env: .85, lamp: .35, win: .3, head: 1, wet: 1 },
 };
 export const GRID = { mc_belle: [5, 4, 3.3, 3.6], mc_ochre: [5, 4, 3.1, 3.4], mc_tower: [4, 5, 4.2, 3.1], ny_brick: [5, 4, 2.9, 3.4], ny_deco: [5, 5, 2.8, 3.7], ny_bronze: [6, 6, 2.4, 3.9], ny_glass: [6, 6, 3.0, 4.0], tk_fin: [6, 6, 3.2, 4.0], tk_resi: [4, 5, 4.2, 3.0], tk_tile: [4, 5, 4.0, 3.5], zh_old: [4, 4, 2.5, 3.0], zh_bank: [5, 4, 3.0, 3.9], zh_belle: [5, 4, 2.7, 3.5], zh_mod: [5, 5, 2.9, 3.4], tk_multi: [4, 5, 3.7, 3.4], zh_prime: [6, 6, 2.7, 3.7], pa1: [5, 4, 3.0, 3.5], pa2: [5, 4, 2.8, 3.2], pa3: [5, 4, 3.0, 3.5], ro1: [5, 4, 3.1, 3.4], ro2: [5, 4, 3.1, 3.4], ro3: [5, 4, 3.1, 3.4] };
