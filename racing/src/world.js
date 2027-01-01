@@ -15,8 +15,8 @@ const fogUni = s => { s.uniforms.uFogSun = fogU.uFogSun; s.uniforms.uSunV = fogU
 export const TOD = {
   morning: { sky: 'morning', sun: [1, .86, .68], I: 6.5, el: 14, exp: .74, fog: [.80, .84, .90], fs: [.55, .38, .2], fd: 1, env: 1, lamp: 0, win: .08, head: 0, wet: 0 },
   noon:    { sky: 'noon', sun: [1, .925, .80], I: 11.5, exp: .57, skyM: 1.55, fog: [.70, .78, .88], fs: [.42, .34, .24], fd: .95, env: 1.55, lamp: 0, win: 0, head: 0, wet: 0 },
-  golden:  { sky: 'golden', sun: [1, .62, .32], I: 10, el: 9, exp: .78, fog: [.62, .52, .50], fs: [1.5, .75, .3], fd: .9, env: 1.6, lamp: .12, win: .2, head: 1, wet: 0, skyM: .72 },
-  dusk:    { sky: 'dusk', sun: [1, .55, .42], I: 1.6, el: 6, exp: .80, fog: [.30, .27, .40], fs: [.9, .4, .3], fd: .8, env: .75, lamp: 2.2, win: .42, head: 1, wet: .55 },
+  golden:  { sky: 'golden', sun: [1, .62, .32], I: 10, el: 9, exp: .52, fog: [.52, .42, .38], fs: [1.45, .68, .24], fd: .9, env: 1.6, lamp: .12, win: .2, head: 1, wet: 0, skyM: .50 },
+  dusk:    { sky: 'dusk', sun: [1, .55, .42], I: 1.6, el: 6, exp: .52, fog: [.30, .27, .40], fs: [.9, .4, .3], fd: .8, env: .75, lamp: 2.2, win: .42, head: 1, wet: .55 },
   night:   { sky: 'night', sun: [.55, .68, 1], I: .32, el: 38, exp: 1.12, fog: [.050, .050, .072], fs: [0, 0, 0], fd: .9, env: .19, lamp: 4.2, win: .5, head: 1, wet: .8, skyK: .10 },
   rain:    { sky: 'overcast', sun: [.9, .95, 1], I: 1.2, el: 45, exp: .70, fog: [.50, .54, .60], fs: [0, 0, 0], fd: 2.3, env: .85, lamp: .35, win: .3, head: 1, wet: 1 },
 };
