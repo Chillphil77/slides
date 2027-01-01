@@ -1,7 +1,7 @@
 // Wheelie on the motorbike: hold the button and give gas, let go to bring the front wheel down. Past the balance point the bike goes over.
 import { t } from './text.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, BAL = .95, OVER = 1.16;
-export const bike = e => e?.loan?.k == 'moto';
+export const bike = e => e?.loan ? e.loan.k == 'moto' : !!e?.vis?.bk;
 export function wheelie(g, e, dt, want) {
   const v = e.v, W = e.wh ||= { a: 0, w: 0, t: 0, d: 0, top: 0 }, foot = g.foot?.on || g.pol?.hold || g.done || v.tum || v.air || g.dmg?.dead; if (foot || e.loan?.tr) { W.a = Math.max(0, W.a - dt * 2.4); W.w = 0; W.t = W.d = 0; return; }
   const hold = want && v.speed > 2.2, th = Math.max(v.thr, hold ? .25 : 0), steer = Math.abs(v.st || 0); let ac = 0;
