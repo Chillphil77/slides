@@ -3,7 +3,7 @@ import { t } from './text.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, BAL = .95, OVER = 1.16;
 export const bike = e => e?.loan?.k == 'moto';
 export function wheelie(g, e, dt, want) {
-  const v = e.v, W = e.wh ||= { a: 0, w: 0, t: 0, d: 0, top: 0 }, foot = g.foot?.on || g.pol?.hold || g.done || v.tum || v.air || g.dmg?.dead; if (foot) { W.a = Math.max(0, W.a - dt * 2.4); W.w = 0; W.t = W.d = 0; return; }
+  const v = e.v, W = e.wh ||= { a: 0, w: 0, t: 0, d: 0, top: 0 }, foot = g.foot?.on || g.pol?.hold || g.done || v.tum || v.air || g.dmg?.dead; if (foot || e.loan?.tr) { W.a = Math.max(0, W.a - dt * 2.4); W.w = 0; W.t = W.d = 0; return; }
   const hold = want && v.speed > 2.2, th = Math.max(v.thr, hold ? .25 : 0), steer = Math.abs(v.st || 0); let ac = 0;
   if (hold) ac += 4.4 * th * (1 - W.a / 1.05) * (W.a < .2 ? 1.5 : 1); if (hold || W.a > .001) ac -= 3.4 * Math.sin(BAL - W.a) * (hold && W.a < .1 ? .4 : 1); if (W.a > .02) { ac -= v.brk * 7 + (hold ? 0 : 1.1) + steer * 1.2; ac -= W.w * 1.9; }
   W.w += ac * dt; W.a += W.w * dt; if (W.a <= 0) { if (W.w < -1.1 && W.t > .3) { g.pol?.thud?.(cl(-W.w * .22, .2, .7)); g.shake = Math.max(g.shake || 0, cl(-W.w * .07, .04, .22)); } W.a = 0; W.w = 0; if (W.t > 1) land(g, W); W.t = W.d = W.top = 0; return; }
