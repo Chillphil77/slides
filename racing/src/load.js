@@ -46,7 +46,7 @@ export const mesh = u => once(u, async () => {
   for (const k in H.bins || {}) { const x = H.bins[k]; if (!x.n) { H.bins[k] = new Float32Array(0); continue; } const t = dec(x.cnt, 4, x.d, 'decodeVertexBuffer'); H.bins[k] = x.t == 'u1' ? new Uint8Array(t.buffer, 0, x.n) : x.t == 'u2' ? new Uint16Array(t.buffer, 0, x.n) : new Float32Array(t.buffer, 0, x.n); }
   return H; });
 // Decoded pictures are large (16 MB for 2048 x 2048): each is closed as soon as the graphics card has it. On phones the big atlases load at half size.
-export const small = { on: false, all: 0 }; const ALL = /^(tex|world|cock)\/(?!.*_(sdf|splat|d)\.)/, HALF = /^tex\/(lm_|b_|city_cars|site\.|graf|alps|karst|crowd|walk)|^car\/c\d+_body_n/, OWN = /^(tex\/stick\.|car|cock|img)\//, LIVE = new Set();
+export const small = { on: false, all: 0 }; const ALL = /^(tex|world|cock)\/(?!.*_(sdf|splat|d)\.)/, HALF = /^tex\/(lm_|b_|city_cars|site\.|graf|alps|karst|crowd|walk)|^car\/c\d+_body_n/, OWN = /^(tex\/stick\.|(car|cock|img)\/)/, LIVE = new Set();
 export const own = t => (LIVE.add(t), t);
 const shut = (k, im) => { cache.delete(k); im.close?.(); im._x = 1; };
 export const image = (u, half = small.on && (HALF.test(u) || small.all && ALL.test(u))) => { const k = 'i:' + u + (half ? '@' : ''); return once(k, async () => { const b = await getBuf(u), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, bl = new Blob([b], { type: 'image/webp' }); return pic(async () => { let im;
