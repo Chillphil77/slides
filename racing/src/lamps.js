@@ -22,7 +22,7 @@ T.ShaderChunk.lights_pars_begin = T.ShaderChunk.lights_pars_begin.replace('vec3 
 					float d2 = dx * dx + y * y + z * z, a = ( ( hot + mid + wide ) * cut * ribs + up ) * getDistanceAttenuation( sqrt( d2 + 50. ), spotLight.distance, spotLight.decay ) * smoothstep( .05, .9, z );
 					sum += a; wx += a * s;
 				}
-				if ( sum > 1e-6 ) { light.direction = normalize( normalize( lVector + R * .72 * wx / sum ) + U0 * .075 ); light.color = spotLight.color * sum * 2.7; light.visible = true; }
+				if ( sum > 1e-6 ) { light.direction = normalize( normalize( lVector + R * .72 * wx / sum ) + U0 * .075 ); vec3 hc = spotLight.color * sum * 2.7; light.color = hc / ( 1. + max( hc.r, max( hc.g, hc.b ) ) * .10 ); light.visible = true; }
 			}
 			return;
 		}`);
