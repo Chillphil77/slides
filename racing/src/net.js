@@ -11,7 +11,7 @@ export class Net {
   ui() { if (this.g.ui?.cur == 'mp') this.g.ui.r_mp(); }
   get me() { return (this.rm || this.lobby)?.peers().find(p => p.sameTab)?.peer; }
   get on() { return !!this.rm; }
-  info(car) { const S = this.g.save, id = car || this.car || S.car, o = S.own[id] || { color: CARS.find(c => c.id == id).colors[0], fin: 'gloss', rim: null }; this.car = id; return { n: S.name || t('you'), c: id, col: o.color, fin: o.fin, rim: o.rim }; }
+  info(car) { const S = this.g.save, id = car || this.car || S.car, o = S.own[id] || { color: CARS.find(c => c.id == id).colors[0], fin: 'gloss', rim: null }; this.car = id; return { n: S.name || t('you'), c: id, col: o.color, fin: o.fin, rim: o.rim, st: o.st }; }
   // open games other people offer right now
   games() { return (this.lobby?.peers() || []).filter(p => !p.sameTab && p.presence.mp && /^mgt-[a-z0-9]{6}$/.test(p.presence.mp.c)).map(p => ({ c: p.presence.mp.c, n: clean(p.presence.mp.n), k: cl(num(p.presence.mp.k, 1), 1, 9) | 0 })); }
   async host() { const c = this.web ? rnd(5) : 'mgt-' + Array.from({ length: 6 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join(''); await this.enter(c, 1); }
@@ -25,7 +25,7 @@ export class Net {
   put(o) { this.rm?.presence(o).catch(() => { }); }
   others() { return (this.rm?.peers() || []).filter(p => !p.sameTab && p.kind != 'agent'); }
   hostP() { const h = (this.rm?.peers() || []).filter(p => num(p.presence.h) > 0); return h.sort((a, b) => a.presence.h - b.presence.h)[0]; }
-  pi(p) { const i = p.presence.i || {}, c = CARS.find(c => c.id == i.c) || CARS[0]; return { n: clean(i.n), c: c.id, col: hex(i.col, c.colors[0]), fin: PAINT[i.fin] ? i.fin : 'gloss', rim: hex(i.rim, null) }; }
+  pi(p) { const i = p.presence.i || {}, c = CARS.find(c => c.id == i.c) || CARS[0]; return { n: clean(i.n), c: c.id, col: hex(i.col, c.colors[0]), fin: PAINT[i.fin] ? i.fin : 'gloss', rim: hex(i.rim, null), st: i.st }; }
   setCar(id) { this.car = id; this.put({ i: this.info(id) }); this.chat.tell('car'); }
   // ---- flow
   start(o) { if (this.ld) return; const race = o.mode == 'race'; this.put({ g: { id: Date.now() % 1e9, w: o.w, rt: o.rt ?? null, tod: o.tod, laps: o.laps, mode: o.mode, opp: race ? Math.min(o.opp, Math.max(0, MAX - this.rm.peers().length)) : 0, pi: Math.round(tune(CARS.find(c => c.id == this.car)).pi), sd: Math.random() * 90 | 0, gr: this.rm.peers().filter(p => p.kind != 'agent').slice(0, MAX).map(p => p.peer) }, go: null }); this.poll(); }
@@ -47,13 +47,13 @@ export class Net {
   slot() { return Math.max(0, this.game.gr.indexOf(this.me)); }
   // ---- cars of the other people
   tag(n) { const d = document.createElement('div'); d.className = 'nt'; d.textContent = n; document.getElementById('tags').append(d); return d; }
-  mk(p, D, slot) { const i = this.pi(p), s = tune(CARS.find(c => c.id == i.c)), e = this.g.addCar(s, D, { color: i.col, finish: i.fin, rimColor: i.rim }, slot, i.n); e.net = p.peer; e.key = [i.c, i.col, i.fin, i.rim, i.n].join(); e.v.auto = false; e.nt = 1; return e; }
+  mk(p, D, slot) { const i = this.pi(p), s = tune(CARS.find(c => c.id == i.c)), e = this.g.addCar(s, D, { color: i.col, finish: i.fin, rimColor: i.rim, st: i.st }, slot, i.n); e.net = p.peer; e.key = [i.c, i.col, i.fin, i.rim, i.n, JSON.stringify(i.st || 0)].join(); e.v.auto = false; e.nt = 1; return e; }
   ids() { const r = this.others().filter(p => this.game.gr.includes(p.peer)); return r.map(p => this.pi(p).c); }
   build(DD, n) { for (const p of this.others()) { const k = this.game.gr.indexOf(p.peer); if (k >= 0 && !this.free) this.mk(p, DD[this.pi(p).c], n + k); } }
   drop(e) { const G = this.g; G.cars.splice(G.cars.indexOf(e), 1); e.snd?.stop(); this.untag(e); G.world?.scene.remove(e.vis.root); e.vis.dispose(); freeCar(e.vis.D); G.rec = []; }
   untag(e) { e.tag?.remove(); e.tag = null; }
   async roster() { // open world: people come, go and change cars at any time
-    const G = this.g, P = this.others().filter(p => p.presence.r === this.id && Array.isArray(p.presence.s)); if (this.rb || !G.world || !['race', 'pause'].includes(G.state)) return; for (const e of G.cars.filter(e => e.net && e.net != 'ai')) { const p = P.find(p => p.peer == e.net), i = p && this.pi(p); if (!p || [i.c, i.col, i.fin, i.rim, i.n].join() != e.key) { if (!p) { if ((e.lost = (e.lost || 0) + 1) < 25) continue; G.ui.toast(e.name + ' ' + t('mpleft')); } this.drop(e); } else e.lost = 0; }
+    const G = this.g, P = this.others().filter(p => p.presence.r === this.id && Array.isArray(p.presence.s)); if (this.rb || !G.world || !['race', 'pause'].includes(G.state)) return; for (const e of G.cars.filter(e => e.net && e.net != 'ai')) { const p = P.find(p => p.peer == e.net), i = p && this.pi(p); if (!p || [i.c, i.col, i.fin, i.rim, i.n, JSON.stringify(i.st || 0)].join() != e.key) { if (!p) { if ((e.lost = (e.lost || 0) + 1) < 25) continue; G.ui.toast(e.name + ' ' + t('mpleft')); } this.drop(e); } else e.lost = 0; }
     for (const p of P) if (!G.cars.some(e => e.net == p.peer)) { this.rb = 1; const w = G.world; try { const D = await loadCar(this.pi(p).c); if (G.world == w && w && this.rm && !G.cars.some(e => e.net == p.peer)) { const e = this.mk(p, D, 0); this.read(e, p.presence.s, 1); G.rec = []; G.live(e); G.apply(e, e.s, 0); if (!e.old) G.ui.toast(e.name + ' ' + t('mpjoin')); if (G.snd.c) G.snd.engine(e.v.sp, false).then(x => { if (!G.cars.includes(e)) x?.stop(); else e.snd = x; }); } } finally { this.rb = 0; } } }
   static pack(e, T0) { const v = e.v; return [Math.round(now()), r2(v.x), r2(v.y), r2(v.z), r3(v.h), r2(v.vx), r2(v.vz), r3(e.yr || 0), r3(v.steer), r2(v.thr), r2(v.brk), Math.round(v.rpm), v.gear, r3(v.pitch), r3(v.roll), r3(v.heave), v.air ? 1 : 0, r2(v.boost), r2(Math.max(v.sk[2], v.sk[3])), r2(Math.max(v.sk[0], v.sk[1])), r2(v.w[2]), r2(e.prog), e.lap, e.ft ? r3(e.ft) : 0, e.bl ? r3(e.bl) : 0]; }
   send(dt) { if (!this.rm || !this.in) return; const G = this.g, m = G.me; if (dt > 0) { m.yr = cl(wrap(m.v.h - (m.ph ?? m.v.h)) / dt, -4, 4); m.ph = m.v.h; } this.sa = (this.sa || 0) + dt; if (this.sa < .045) return; this.sa = 0; const s = Net.pack(m); s.push(this.hn, G.state == 'result' || G.state == 'replay' ? 1 : 0); const o = { s }; if (this.isHost) { const A = G.cars.filter(e => e.aix != null); if (A.length) o.a = A.map(e => { e.yr = cl(wrap(e.v.h - (e.ph ?? e.v.h)) / .05, -4, 4); e.ph = e.v.h; return Net.pack(e); }); if (G.wx) o.x = [G.wx.ph, Math.round(G.wx.t)]; } this.put(o); }
