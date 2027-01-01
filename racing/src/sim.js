@@ -20,6 +20,8 @@ export const PARTS = { // id: [price factor steps], effect applied in tune()
 import { tumStep } from './tumble.js';
 export function tune(spec, up = {}) { const s = { ...spec, gears: [...spec.gears] }, l = k => up[k] || 0; const p = 1 + .07 * l('engine') + .08 * l('turbo'); s.kw *= p; s.tq *= 1 + .05 * l('engine') + .09 * l('turbo'); s.red *= 1 + .015 * l('engine'); s.m *= 1 - .035 * l('weight'); s.mu *= 1 + .045 * l('tyres'); s.brk *= 1 + .08 * l('brakes') + .03 * l('tyres'); s.clA += .45 * l('aero'); s.cd += .012 * l('aero'); s.shift = [.24, .13, .06][l('gearbox')]; s.nitro = l('nitro'); if (l('turbo')) s.turbo = 1; s.pi = Math.round(pi(s)); return s; }
 export const pi = s => 100 * (1.9 * Math.log2(1 + s.kw / s.m * 2.2) + 2.2 * (s.mu - .8) + .14 * s.clA + .05 * s.brk);
+// seconds to 100 km/h: grip first, then power, less the drag
+export const zero100 = s => { let t = .22 + (s.shift ?? .24) * .8; for (let v = 0; v < 27.78; v += .25) { const F = Math.min(s.kw * 820 / Math.max(v, 3), s.mu * s.m * 9.81 * (s.dr == 1 || s.dr == 0 ? .6 : .88)) - .6 * s.cd * v * v; t += .25 * s.m * 1.05 / F; } return t; };
 export const topSpeed = s => Math.cbrt(2 * s.kw * 900 / (1.2 * s.cd)) * 3.6;
 export class Vehicle {
   constructor(spec, geom, track) { this.sp = spec; this.tr = track; const L = geom.wheels.f.y, R = geom.wheels.r.y; const wb = Math.abs(L - R); this.a = wb * (1 - spec.fb); this.b = wb * spec.fb; this.wb = wb; this.off = (-(L + R) / 2) - (this.b - this.a) / 2; this.tw = geom.wheels.f.xi + geom.wheels.f.xo; this.Rf = geom.wheels.f.r; this.Rr = geom.wheels.r.r; this.W = geom.W; this.Ln = geom.L; this.Hh = geom.H; this.gp = this.gr = 0;
