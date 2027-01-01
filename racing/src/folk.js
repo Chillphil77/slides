@@ -1,0 +1,19 @@
+// People react: drivers honk at a near miss or when somebody comes at them on the wrong side, passers-by shout after a scare or a cold shower.
+import { lang } from './text.js';
+const hyp = Math.hypot, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), cl = (x, a, b) => x < a ? a : x > b ? b : x;
+const SAY = { a: ['Hey! Spinnst du?!', 'Hey! Are you crazy?!'], b: ['Hast du deinen Ausweis im Lotto gewonnen?!', 'Did you win your licence in a raffle?!'], c: ['Das ist ein Trottoir, keine Rennstrecke!', 'This is a sidewalk, not a race track!'], d: ['He! Pass doch auf, du Irrer!', 'Oi! Watch it, you maniac!'], w1: ['Na toll! Jetzt bin ich klatschnass!', 'Oh great! Now I’m soaking wet!'], w2: ['He! Das war mein guter Mantel!', 'Hey! That was my good coat!'] };
+export class Folk {
+  constructor(g) { this.g = g; this.tf = g.world.traffic; this.t = 0; this.next = 0; this.hk = 0; this.ang = []; this.last = ''; this.tf.onScare = p => this.scare(p); }
+  busy() { const g = this.g; return g.state != 'race' || g.done || g.pol?.cine || g.ui.pp || g.snd.vq?.(); }
+  // one voice at a time, quieter with the distance
+  say(k, x, z, gap = 7) { if (this.t < this.next || this.busy()) return false; const g = this.g, S = g.snd, c = g.cam.position, d = hyp(x - c.x, z - c.z); if (d > 42) return false; this.next = this.t + gap + Math.random() * 5; this.last = k; const e = lang(), n = `pol_sc_${k}_${e ? 'en' : 'de'}`; S.load?.(n).then(() => { S.play(n, { out: S.vo, g: cl(13 / (d + 7), .2, 1) }); }).catch(() => {}); g.ui.toast('«' + SAY[k][e ? 1 : 0] + '»', 2.6); return true; }
+  // whoever shouts turns round and waves an arm
+  point(p) { if (p.ro || p.tu || p.npc) return; p.yl = 2.8; this.ang.push(p); }
+  scare(p) { const v = this.g.me.v, walk = this.tf.t.sd(v.x, v.z, 0) > .9; if (Math.random() > .62) return; const P = walk ? ['c', 'c', 'a'] : ['a', 'b', 'd']; let k = P[Math.random() * 3 | 0]; if (k == this.last) k = P[2]; if (this.say(k, p.x, p.z)) this.point(p); }
+  // the water of a puddle reaches about four metres
+  splash(s) { if (s.sp < 7) return; for (const p of this.tf.peds) { if (p.me || p.fall || p.wet > this.t) continue; const d = hyp(p.x - s.x, p.z - s.z); if (d > 4.6) continue; p.wet = this.t + 20; p.run = Math.max(p.run || 0, .5); p.rh = Math.atan2(p.x - s.x, p.z - s.z); if (this.say(Math.random() < .5 ? 'w1' : 'w2', p.x, p.z, 5)) this.point(p); } }
+  step(dt) { this.t += dt; const g = this.g, v = g.me.v; for (const p of this.ang) { if (p.run > 0) continue; p.yl -= dt; const a = Math.min(1, (2.6 - p.yl) * 4, p.yl * 3); p.std = Math.atan2(v.x - p.x, v.z - p.z) || .01; if (p.yl > 0) { p.cb = 'wave'; p.cm = Math.max(0, a); } else { p.cb = null; p.cm = 0; p.std = 0; } } this.ang = this.ang.filter(p => p.yl > 0);
+    if ((this.ck = (this.ck || 0) - dt) > 0 || v.boat || g.foot?.on || v.speed < 9) return; this.ck = .12; const sh = Math.sin(v.h), ch = Math.cos(v.h);
+    for (const b of this.tf.cars) { if (b.own || b.no || b.pz || b.pol || b.tum || b.loose || b.hk > this.t) continue; const dx = b.x - v.x, dz = b.z - v.z; if (dx * dx + dz * dz > 1300) continue; const f = dx * sh + dz * ch, l = Math.abs(dx * ch - dz * sh), c = Math.cos(wrap(b.h - v.h)), rel = hyp(v.vx - b.vx, v.vz - b.vz), on = c < -.6 && f > 4 && f < 34 && l < 1.7 && rel > 13, near = Math.abs(f) < 4.5 && l < (b.W + v.W) / 2 + .75 && rel > 12;
+      if (!on && !near) continue; b.hk = this.t + 7; if (this.t < this.hk || this.busy()) continue; this.hk = this.t + 1.1; const k = b.k == 'bus' ? 1 : Math.random() * 2 | 0, G = cl(4.2 / (hyp(dx, dz) + 12), .07, .22); g.snd.horn(k, G); if (on || Math.random() < .5) setTimeout(() => this.g.world && !this.busy() && g.snd.horn(k, G * .9), 330); if (near && Math.random() < .3) setTimeout(() => this.g.folk == this && this.say(Math.random() < .5 ? 'd' : 'b', b.x, b.z, 9), 650); } }
+}
