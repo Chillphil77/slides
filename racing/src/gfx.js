@@ -32,7 +32,9 @@ export class Gfx {
     const q = this.q;
     this.mDown = pass(`uniform sampler2D t; uniform vec2 px; uniform float first;
       vec3 s(vec2 d){ vec3 c=texture(t,uv+d*px).rgb; if(first>.5){ c=min(c,vec3(60.)); float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.9,2.6,l);} return c; }
+      float W(vec3 c){ return 1./(1.+.35*max(c.r,max(c.g,c.b))); }
       void main(){ vec3 a=s(vec2(-2,2)),b=s(vec2(0,2)),c=s(vec2(2,2)),d=s(vec2(-2,0)),e=s(vec2(0)),f=s(vec2(2,0)),g=s(vec2(-2,-2)),h=s(vec2(0,-2)),i=s(vec2(2,-2)),j=s(vec2(-1,1)),k=s(vec2(1,1)),l=s(vec2(-1,-1)),m=s(vec2(1,-1));
+        if(first>.5){ vec3 A=(a+b+d+e)*.25,B=(b+c+e+f)*.25,C=(d+e+g+h)*.25,D=(e+f+h+i)*.25,M=(j+k+l+m)*.25; float wa=W(A)*.125,wb=W(B)*.125,wc=W(C)*.125,wd=W(D)*.125,wm=W(M)*.5; o=vec4((A*wa+B*wb+C*wc+D*wd+M*wm)/(wa+wb+wc+wd+wm),1.); return; }
         o=vec4(e*.125+(a+c+g+i)*.03125+(b+d+f+h)*.0625+(j+k+l+m)*.125,1.); }`, { t: U(null), px: U(new T.Vector2()), first: U(0) });
     this.mUp = pass(`uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=texture(t,uv).rgb*4.; for(int i=0;i<4;i++){ vec2 d=vec2(i==0?-1.:i==1?1.:0.,i==2?-1.:i==3?1.:0.); c+=texture(t,uv+d*px).rgb*2.; c+=texture(t,uv+vec2(d.x+d.y,d.y-d.x)*px).rgb; } o=vec4(c/16.,1.); }`, { t: U(null), px: U(new T.Vector2()) });
     this.mUp.blending = T.AdditiveBlending; this.mUp.transparent = true;
@@ -49,14 +51,16 @@ export class Gfx {
         float d=texture(tD,uv).r; vec2 du=vec2(0.); for(int i=0;i<4;i++){ vec2 e=vec2(i<2?-1.:1.,(i&1)==0?-1.:1.)*px; float z=texture(tD,uv+e).r; if(z<d){ d=z; du=e; } }
         vec3 P=wpos(uv+du,d),Q=P; vec3 L=abs((carInv*vec4(P,1.)).xyz)-carBox; if(max(L.x,max(L.y,L.z))<0.) Q=(carMv*vec4(P,1.)).xyz; else { int b=bod(P); if(b>=0) Q=was(b,P); }
         vec4 a=VPu*vec4(P,1.),b=pVP*vec4(Q,1.); vec2 v=(a.xy/a.w-b.xy/b.w)*.5,h=uv-v; if(b.w<=0.||h.x<0.||h.y<0.||h.x>1.||h.y>1.){ o=c0; return; }
-        vec3 m=c,s=c*c; float n=1.;
+        vec3 m=c,s=c*c; float n=1.,mx=0.,l;
         #ifdef FULL
-        for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ if(x==0&&y==0) continue; vec3 t=tn(min(texture(tC,uv+vec2(x,y)*px).rgb,vec3(300.))); m+=t; s+=t*t; n+=1.; }
+        for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ if(x==0&&y==0) continue; vec3 t=tn(min(texture(tC,uv+vec2(x,y)*px).rgb,vec3(300.))); m+=t; s+=t*t; n+=1.; mx=max(mx,max(t.r,max(t.g,t.b))); }
         vec2 ip=h/px,f=fract(ip-.5),p1=(floor(ip-.5)+.5)*px; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2,t0=p1-px,t3=p1+2.*px,t12=p1+w2/w12*px;
         vec4 H=texture(tH,vec2(t12.x,t0.y))*w12.x*w0.y+texture(tH,vec2(t0.x,t12.y))*w0.x*w12.y+texture(tH,t12)*w12.x*w12.y+texture(tH,vec2(t3.x,t12.y))*w3.x*w12.y+texture(tH,vec2(t12.x,t3.y))*w12.x*w3.y; H/=w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y; H=max(H,0.);
         #else
-        for(int i=0;i<4;i++){ vec3 t=tn(min(texture(tC,uv+vec2(i==0?-1.:i==1?1.:0.,i==2?-1.:i==3?1.:0.)*px).rgb,vec3(300.))); m+=t; s+=t*t; n+=1.; } vec4 H=texture(tH,h);
+        for(int i=0;i<4;i++){ vec3 t=tn(min(texture(tC,uv+vec2(i==0?-1.:i==1?1.:0.,i==2?-1.:i==3?1.:0.)*px).rgb,vec3(300.))); m+=t; s+=t*t; n+=1.; mx=max(mx,max(t.r,max(t.g,t.b))); } vec4 H=texture(tH,h);
         #endif
+        /* one lone pixel much brighter than all its neighbours is a speck of glare, not a lamp: bring it down to them */
+        l=max(c.r,max(c.g,c.b)); mx=mx*1.06+.02; if(l>mx){ vec3 k=c*(mx/l); m+=k-c; s+=k*k-c*c; c=k; }
         m/=n; s=sqrt(max(s/n-m*m,0.))*1.25+.0015; vec3 g=tn(H.rgb),e=g-m; vec3 r=abs(e/s); float q=max(r.x,max(r.y,r.z)); if(q>1.) g=m+e/q;
         float w=mix(k,.32,clamp(length(v/px)/40.,0.,1.)); o=vec4(it(clamp(mix(g,c,w),0.,.9966)),mix(H.a,c0.a,w)); }`,
       { ...bu, tC: U(null), tH: U(null), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), VPu: U(this.vpU), pVP: U(this.prevVP), carInv: U(this.carInv), carMv: U(new T.Matrix4()), carBox: U(new T.Vector3(1.25, 1.7, 2.9)), px: U(new T.Vector2()), k: U(1) }, q.taa > 1 ? { FULL: 1 } : {});
