@@ -38,11 +38,16 @@ export class Gfx {
     this.mUp.blending = T.AdditiveBlending; this.mUp.transparent = true;
     const recon = `uniform sampler2D tD; uniform mat4 iVP, VP, pVP; vec3 wpos(vec2 p,float d){ vec4 q=iVP*vec4(vec3(p,d)*2.-1.,1.); return q.xyz/q.w; }`;
     // every frame is drawn a fraction of a pixel aside and laid over the ones before: edges and fine texture come out as soft as on film
-    this.mTAA = pass(`uniform sampler2D tC,tH; ${recon} uniform mat4 VPu,carInv,carMv; uniform vec3 carBox; uniform vec2 px; uniform float k;
+    /* other moving bodies: box on the ground (centre, heading), size, and how far each moved since the last picture */
+    const NB = this.NB = q.taa > 1 || q.mb > 6 ? 10 : 6, vs = () => Array.from({ length: NB }, () => new T.Vector4()); this.bo = { a: vs(), b: vs(), c: vs(), n: U(0) };
+    const BOD = `uniform vec4 bA[${NB}],bB[${NB}],bC[${NB}]; uniform int bN;
+      int bod(vec3 P){ for(int i=0;i<${NB};i++){ if(i>=bN) break; vec2 e=P.xz-bA[i].xy; float s=bA[i].z,c=bA[i].w; if(abs(e.x*c-e.y*s)<bB[i].x&&abs(e.x*s+e.y*c)<bB[i].y&&P.y>bB[i].z&&P.y<bB[i].w) return i; } return -1; }
+      vec3 was(int i,vec3 P){ vec2 e=P.xz-bA[i].xy; float a=bC[i].z; return vec3(bA[i].x-bC[i].x+e.x-a*e.y,P.y-bC[i].w,bA[i].y-bC[i].y+e.y+a*e.x); }`, bu = { bA: U(this.bo.a), bB: U(this.bo.b), bC: U(this.bo.c), bN: this.bo.n };
+    this.mTAA = pass(`uniform sampler2D tC,tH; ${recon} ${BOD} uniform mat4 VPu,carInv,carMv; uniform vec3 carBox; uniform vec2 px; uniform float k;
       vec3 tn(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 it(vec3 c){ return c/max(1e-3,1.-max(c.r,max(c.g,c.b))); }
       void main(){ vec4 c0=texture(tC,uv); vec3 c=tn(min(c0.rgb,vec3(300.))); if(k>=1.){ o=vec4(it(min(c,.9966)),c0.a); return; }
         float d=texture(tD,uv).r; vec2 du=vec2(0.); for(int i=0;i<4;i++){ vec2 e=vec2(i<2?-1.:1.,(i&1)==0?-1.:1.)*px; float z=texture(tD,uv+e).r; if(z<d){ d=z; du=e; } }
-        vec3 P=wpos(uv+du,d),Q=P; vec3 L=abs((carInv*vec4(P,1.)).xyz)-carBox; if(max(L.x,max(L.y,L.z))<0.) Q=(carMv*vec4(P,1.)).xyz;
+        vec3 P=wpos(uv+du,d),Q=P; vec3 L=abs((carInv*vec4(P,1.)).xyz)-carBox; if(max(L.x,max(L.y,L.z))<0.) Q=(carMv*vec4(P,1.)).xyz; else { int b=bod(P); if(b>=0) Q=was(b,P); }
         vec4 a=VPu*vec4(P,1.),b=pVP*vec4(Q,1.); vec2 v=(a.xy/a.w-b.xy/b.w)*.5,h=uv-v; if(b.w<=0.||h.x<0.||h.y<0.||h.x>1.||h.y>1.){ o=c0; return; }
         vec3 m=c,s=c*c; float n=1.;
         #ifdef FULL
@@ -54,7 +59,7 @@ export class Gfx {
         #endif
         m/=n; s=sqrt(max(s/n-m*m,0.))*1.25+.0015; vec3 g=tn(H.rgb),e=g-m; vec3 r=abs(e/s); float q=max(r.x,max(r.y,r.z)); if(q>1.) g=m+e/q;
         float w=mix(k,.32,clamp(length(v/px)/40.,0.,1.)); o=vec4(it(clamp(mix(g,c,w),0.,.9966)),mix(H.a,c0.a,w)); }`,
-      { tC: U(null), tH: U(null), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), VPu: U(this.vpU), pVP: U(this.prevVP), carInv: U(this.carInv), carMv: U(new T.Matrix4()), carBox: U(new T.Vector3(1.25, 1.7, 2.9)), px: U(new T.Vector2()), k: U(1) }, q.taa > 1 ? { FULL: 1 } : {});
+      { ...bu, tC: U(null), tH: U(null), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), VPu: U(this.vpU), pVP: U(this.prevVP), carInv: U(this.carInv), carMv: U(new T.Matrix4()), carBox: U(new T.Vector3(1.25, 1.7, 2.9)), px: U(new T.Vector2()), k: U(1) }, q.taa > 1 ? { FULL: 1 } : {});
     // lens: the car is in focus, what lies far behind or right at the camera goes soft
     this.mDof = pass(`uniform sampler2D tC,tD; uniform vec2 px; uniform float near,far,zf,A,asp,cor; float zl(vec2 u){ return near*far/(far-texture(tD,u).r*(far-near)); } float cc(float z){ return A*clamp(z>zf*1.25?1.-zf*1.25/z:z<zf*.55?(zf*.55/z-1.)*.9:0.,0.,1.); }
       void main(){ float z=zl(uv),r=cc(z); vec2 e=uv-.5; r=max(r,cor*smoothstep(.16,.5,dot(e,e))*A); vec3 s=min(texture(tC,uv).rgb,vec3(20.)); float w=1.; float a0=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
@@ -107,7 +112,7 @@ export class Gfx {
     // the eye of the camera: metered average of the scene, slowly adapting (rgb: mean colour for a little white balance)
     this.mEye = pass(`uniform sampler2D tC,tD,tP; uniform float near,far,k; void main(){ vec3 s=vec3(0.); float w=0.; for(int y=0;y<9;y++) for(int x=0;x<14;x++){ vec2 q=vec2((float(x)+.5)/14.,(float(y)+.5)/9.); float d=texture(tD,q).r; if(near*far/(far-d*(far-near))<2.5) continue; vec3 c=min(texture(tC,q).rgb,vec3(6.)); float g=(q.y<.68?1.:.35)*(1.-.5*abs(q.x-.5)); s+=log(c+.004)*g; w+=g; } vec3 a=w>0.?exp(s/w):texture(tP,vec2(.5)).rgb; o=vec4(mix(texture(tP,vec2(.5)).rgb,a,k),1.); }`, { tC: U(null), tD: U(null), tP: U(null), near: U(.1), far: U(1), k: U(1) });
     this.e ||= [0, 1].map(() => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }));
-    this.mOut = pass(`uniform sampler2D tC,tB,tS,tA,tR,tE,tG,tK,tDu,tF,tL; uniform vec4 lk; uniform vec3 cs,ch; uniform float dof,streak; uniform vec4 gm; uniform vec3 ge; uniform float ae,kr; ${recon} uniform mat4 carInv; uniform vec3 carBox,tint; uniform vec2 px; uniform float exposure,bloom,blur,sat,contrast,vig,time,wet,fade,focus,near,far,warp,drop,glass,shaft,flash,asp; uniform vec2 film; uniform float night; float cab(vec2 u){ float d=texture(tD,u).r; return near*far/(far-d*(far-near)); }
+    this.mOut = pass(`uniform sampler2D tC,tB,tS,tA,tR,tE,tG,tK,tDu,tF,tL; uniform vec4 lk; uniform vec3 cs,ch; uniform float dof,streak; uniform vec4 gm; uniform vec3 ge; uniform float ae,kr; ${recon} ${BOD} uniform float bW[${NB}]; uniform mat4 carInv; uniform vec3 carBox,tint; uniform vec2 px; uniform float exposure,bloom,blur,sat,contrast,vig,time,wet,fade,focus,near,far,warp,drop,glass,shaft,flash,asp; uniform vec2 film; uniform float night; float cab(vec2 u){ float d=texture(tD,u).r; return near*far/(far-d*(far-near)); }
       // cockpit: depth along the interior plate's own axis (it ends at 1.5 m), so nothing inside the cabin counts as glass wherever the driver looks
       uniform mat4 cI; const vec3 PF=vec3(0.,-.12187,.99255); float pane(vec2 u){ vec3 q=(cI*vec4(wpos(u,texture(tD,u).r),1.)).xyz-ge; return max(smoothstep(1.52,1.60,dot(q,PF)),smoothstep(3.6,4.4,length(q))); }
       vec3 aces(vec3 v){ const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); v=a*v; vec3 p=v*(v+.0245786)-.000090537,q=v*(.983729*v+.432951)+.238081; return clamp(b*(p/q),0.,1.); }
@@ -135,9 +140,9 @@ export class Gfx {
         else if(drop>.01){ ln=lens(uv); vec2 u2=clamp(uv-ln*vec2(1./asp,1.)*2.2,.002,.998); if(glass>.5&&min(cab(uv),cab(u2))<1.6) ln=vec2(0.); else uv=u2; } vec2 p=uv; vec3 c;
         #if MB > 0
         float d=texture(tD,uv).r; vec3 P=wpos(uv,d); vec3 L=abs((carInv*vec4(P,1.)).xyz)-carBox; float isCar=step(max(L.x,max(L.y,L.z)),0.); bool ck=gm.x>.5&&gm.x<1.5; if(ck) isCar=max(isCar,1.-pane(uv));
-        vec4 pp=pVP*vec4(P,1.); vec2 v=(uv-(pp.xy/pp.w*.5+.5))*blur*(1.-isCar); float l=length(v); v*=min(1.,.045*max(1.,blur/.5)/max(l,1e-5));
+        int bi=isCar>.5?-1:bod(P); vec4 pp=pVP*vec4(bi<0?P:was(bi,P),1.); vec2 v=(uv-(pp.xy/pp.w*.5+.5))*blur*(1.-isCar); float l=length(v); v*=min(1.,.045*max(1.,blur/.5)/max(l,1e-5));
         float j=h12(gl_FragCoord.xy+time*13.)-.5; vec3 acc=vec3(0.); float w=0.;
-        if(l>.0008){ for(int i=0;i<MB;i++){ float t=(float(i)+j+.5)/float(MB)-.5; vec2 q=uv+v*t; float sd=texture(tD,q).r; vec3 Q=wpos(q,sd); vec3 M=abs((carInv*vec4(Q,1.)).xyz)-carBox; float ww=max(M.x,max(M.y,M.z))<0.?0.:1.; if(ck) ww*=pane(q); acc+=tone(smp(q))*ww; w+=ww; } }
+        if(l>.0008){ for(int i=0;i<MB;i++){ float t=(float(i)+j+.5)/float(MB)-.5; vec2 q=uv+v*t; float sd=texture(tD,q).r; vec3 Q=wpos(q,sd); vec3 M=abs((carInv*vec4(Q,1.)).xyz)-carBox; float ww=max(M.x,max(M.y,M.z))<0.?0.:1.; if(ww>0.){ int b=bod(Q); if(b>=0&&b!=bi) ww=bW[b]; } if(ck) ww*=pane(q); acc+=tone(smp(q))*ww; w+=ww; } }
         c=w>0.?itone(acc/w):smp(uv);
         #else
         c=smp(uv);
@@ -163,7 +168,7 @@ export class Gfx {
         float g=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(g),c,sat*lk.z*mix(1.,.84,smoothstep(.55,1.,g))); { float sh=1.-smoothstep(0.,.42,g),hi=smoothstep(.35,.95,g); c*=mix(vec3(1.),film.x>0.?cs:vec3(1.),sh*abs(film.x)); c*=mix(vec3(1.),ch,hi*abs(film.x)); c=max(c,0.); c=c*(1.-film.y)+film.y*vec3(.92,1.,1.12)*.6*(1.-c); } { float mx=max(c.r,c.b),kg=clamp((c.g-mx)/max(c.g,.02)*2.2,0.,1.)*clamp((c.r-c.b)/max(c.g,.02)*3.2-.1,0.,1.)*.5,kb=clamp((c.b-max(c.r,c.g))/max(c.b,.02)*1.5,0.,1.)*.36; c=mix(c,vec3(c.g*.84,c.g*.80,c.b*.7+c.g*.09),kg); float g2=dot(c,vec3(.2126,.7152,.0722)); c=mix(c,g2*vec3(.80,1.,1.24),kb*(1.-night)); }
         c*=1.-vig*smoothstep(.12,.75,r*1.5);
         c=clamp(c,0.,1.); c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),(contrast-1.)*3.+.03); c+=(h12(gl_FragCoord.xy+time*37.)+h12(gl_FragCoord.yx*1.3+time*23.)-1.)*lk.w*(1.-.72*dot(c,vec3(.33))); o=vec4(c,1.); }`,
-      { tC: U(null), tB: U(null), tS: U(null), tA: U(null), tR: U(null), tE: U(null), tG: U(null), tK: U(null), tDu: U(null), tF: U(null), tL: U(null), lk: this.lk, cs: this.tS, ch: this.tH, gm: U(new T.Vector4(0, -1, 0, 0)), ge: U(new T.Vector3()), cI: U(new T.Matrix4()), kr: U(0), film: U(new T.Vector2(.85, .012)), asp: U(1), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(this.prevVP), carInv: U(this.carInv), carBox: U(new T.Vector3(1.15, 1.6, 2.6)), px: U(new T.Vector2()), time: U(0), near: U(.1), far: U(1), ...Object.fromEntries(Object.entries(this.fx).map(([k, v]) => [k, U(v)])) },
+      { ...bu, bW: U(this.bo.w = new Array(NB).fill(0)), tC: U(null), tB: U(null), tS: U(null), tA: U(null), tR: U(null), tE: U(null), tG: U(null), tK: U(null), tDu: U(null), tF: U(null), tL: U(null), lk: this.lk, cs: this.tS, ch: this.tH, gm: U(new T.Vector4(0, -1, 0, 0)), ge: U(new T.Vector3()), cI: U(new T.Matrix4()), kr: U(0), film: U(new T.Vector2(.85, .012)), asp: U(1), tD: U(null), iVP: U(new T.Matrix4()), VP: U(this.vp), pVP: U(this.prevVP), carInv: U(this.carInv), carBox: U(new T.Vector3(1.15, 1.6, 2.6)), px: U(new T.Vector2()), time: U(0), near: U(.1), far: U(1), ...Object.fromEntries(Object.entries(this.fx).map(([k, v]) => [k, U(v)])) },
       { MB: q.mb, SHARP: 1, ...(q.ssr ? { SSR: 1 } : {}), ...(q.ao ? { AOC: 1 } : {}), ...(q.dof ? { DOF: 1 } : {}) });
   }
   // the colours of the hour
@@ -203,6 +208,12 @@ export class Gfx {
     if (!lens) O.dof.value = 0; if (!stk) O.streak.value = 0; this.cut = false;
     this.blit(this.mOut, null); this.prevVP.copy(this.vpU); this.carP.copy(this.carM);
   }
+  // what else moves: l = [[key, x, y, z, heading, width, length, height], ...]. A car as fast as the camera stands still in the picture and stays sharp, an oncoming one streaks.
+  bodies(l, cam, vx, vz, dt) {
+    const B = this.bo, p = cam.position, f = this.bf = (this.bf || 0) + 1; for (const e of l) e[8] = (e[1] - p.x) ** 2 + (e[3] - p.z) ** 2; l.sort((a, b) => a[8] - b[8]); let n = 0;
+    for (const e of l) { const k = e[0], m = k.mb_ ||= { f: 0 }, ok = m.f == f - 1, dx = ok ? e[1] - m.x : 0, dz = ok ? e[3] - m.z : 0, dy = ok ? e[2] - m.y : 0; let dh = ok ? e[4] - m.h : 0; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); m.f = f; m.x = e[1]; m.y = e[2]; m.z = e[3]; m.h = e[4];
+      if (n >= this.NB || e[8] > 14400 || dx * dx + dz * dz > 16) continue; B.a[n].set(e[1], e[3], Math.sin(e[4]), Math.cos(e[4])); B.b[n].set(e[5] / 2 + .12, e[6] / 2 + .15, e[2] + .1, e[2] + e[7] + .2); B.c[n].set(dx, dz, dh, dy); const rv = Math.hypot(dx / dt - vx, dz / dt - vz); B.w[n] = Math.max(0, Math.min(1, (rv - 9) / 16)); n++; }
+    B.n.value = n; }
   // keep frame time in budget by adapting the internal resolution
   adapt(dt) { this.acc = (this.acc || 0) + dt; this.cnt = (this.cnt || 0) + 1; if (this.acc < 1.2) return; const ms = this.acc / this.cnt * 1000; this.acc = this.cnt = 0; let s = this.scale;
     if (ms > 21) s = Math.max(this.q.min * .75, s * .9); else if (ms < 17.4 && s < 1) { this.good = (this.good || 0) + 1; if (this.good > 4) { s = Math.min(1, s * 1.06); this.good = 0; } } else this.good = 0; if (Math.abs(s - this.scale) > .01) { this.scale = s; this.resize(); this.cut = true; } }
