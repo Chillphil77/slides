@@ -1,4 +1,5 @@
 // Roadside life of the cities: textured food carts, bins, hydrants and rubbish, single bicycles in their racks, road works to drive through, steam from the ground.
+import { signPlan, SG_LIGHT, SG_REACH, SG_RAD } from './signs.js';
 import * as T from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { patch, WP, NOISE } from './world.js'; import { own, mesh, tex } from './load.js'; import { LITPARS } from './car.js'; import { paint, bx, cy } from './city.js'; import { Traffic } from './traffic.js'; import { rampSites } from './ramps.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, G = a => mergeGeometries(a);
@@ -51,9 +52,9 @@ function cityKit(city, K) { const st = '#9aa0a4';
   return K; }
 
 // what each new thing weighs (kg), how far it is drawn, its radius
-export const X_LIGHT = { 70: 20, 71: 3, 73: 13, 30: 14, 32: 10, 31: 210, 34: 190, 35: 230, 36: 200, 37: 7, 38: 46, 39: 3, 57: 4, 33: 16, 40: 16, 41: 3.5, 42: 9, 43: 26, 44: 9, 46: 25, 47: 9, 48: 3, 49: 60, 50: 26, 56: 34, 52: 700, 58: 26 };
-export const X_REACH = { 30: 90, 32: 90, 31: 170, 34: 170, 35: 170, 36: 170, 37: 75, 38: 95, 39: 65, 57: 65, 33: 130, 40: 200, 41: 130, 42: 170, 43: 210, 44: 200, 45: 330, 46: 90, 47: 80, 48: 65, 49: 110, 50: 80, 51: 110, 52: 190, 53: 120, 54: 150, 56: 200, 58: 100, 59: 160, 60: 110 };
-export const X_RAD = { 30: .38, 32: .36, 31: .95, 34: .9, 35: .98, 36: .9, 37: .27, 38: .4, 39: .25, 57: .22, 33: .2, 40: .75, 41: .17, 42: .3, 43: .8, 44: .32, 45: 1.75, 46: .3, 47: .3, 48: .25, 49: .42, 50: .6, 51: .32, 52: .65, 53: .5, 54: .75, 56: .35, 58: .55, 59: .5, 60: .6 };
+export const X_LIGHT = { ...SG_LIGHT, 70: 20, 71: 3, 73: 13, 30: 14, 32: 10, 31: 210, 34: 190, 35: 230, 36: 200, 37: 7, 38: 46, 39: 3, 57: 4, 33: 16, 40: 16, 41: 3.5, 42: 9, 43: 26, 44: 9, 46: 25, 47: 9, 48: 3, 49: 60, 50: 26, 56: 34, 52: 700, 58: 26 };
+export const X_REACH = { ...SG_REACH, 30: 90, 32: 90, 31: 170, 34: 170, 35: 170, 36: 170, 37: 75, 38: 95, 39: 65, 57: 65, 33: 130, 40: 200, 41: 130, 42: 170, 43: 210, 44: 200, 45: 330, 46: 90, 47: 80, 48: 65, 49: 110, 50: 80, 51: 110, 52: 190, 53: 120, 54: 150, 56: 200, 58: 100, 59: 160, 60: 110 };
+export const X_RAD = { ...SG_RAD, 30: .38, 32: .36, 31: .95, 34: .9, 35: .98, 36: .9, 37: .27, 38: .4, 39: .25, 57: .22, 33: .2, 40: .75, 41: .17, 42: .3, 43: .8, 44: .32, 45: 1.75, 46: .3, 47: .3, 48: .25, 49: .42, 50: .6, 51: .32, 52: .65, 53: .5, 54: .75, 56: .35, 58: .55, 59: .5, 60: .6 };
 const TX = { 3: ['street', 'hydrant', .42, .2, 0], 4: ['street', 'can', .45, .55, 0], 19: ['street', 'table', .7, 0, 0], 31: ['street', 'hotdog', .38, .1, .5], 34: ['street', 'donut', .4, .05, .5], 35: ['street', 'marroni', .6, .05, .3], 36: ['street', 'coffee', .4, .1, .5], 37: ['street', 'bag', .24, 0, 0], 38: ['street', 'plant', .8, 0, 0], 39: ['street', 'box', .85, 0, 0], 57: ['street', 'crate', .5, 0, 0], 58: ['street', 'bench', .65, 0, 0],
   45: ['site', 'digger', .42, .15, 0], 46: ['site', 'cement', .85, 0, 0], 47: ['site', 'tyre', .8, 0, 0], 48: ['site', 'bucket', .7, 0, 0], 49: ['site', 'gen', .45, .15, 0], 50: ['site', 'compost', .6, 0, 0], 51: ['site', 'util', .5, .3, 0], 52: ['site', 'barrier', .9, 0, 0] };
 
@@ -89,7 +90,7 @@ export function dress(W, by) {
   if (by[19]) for (const p of by[19]) { if (Z || EU ? R() < .8 : R() < .5) add(33, p[0] + .5, p[2] + .5, R() * 6, { y: p[1] }); p[3] += (R() - .5) * .5; }
   const cart = () => Nn ? [31, 31, 34, 36][R() * 4 | 0] : Z ? [35, 35, 35, 36][R() * 4 | 0] : EU ? [36, 35, 36, 34][R() * 4 | 0] : [34, 36, 34][R() * 3 | 0]; S.smoke = []; for (const p of by[23] || []) { const k = cart(); p.t = k; p.r = X_RAD[k]; (by[k] ||= []).push(p); S.smoke.push([p[0], p[1] + 1.9, p[2], .3]); } delete by[23];
   for (const p of by[3] || []) p.c = Nn ? (R() < .55 ? [.42, .5, .55] : [1, 1, 1]) : Z ? [1, 1, 1] : [1, .9, .9];
-  sites(W, by, add); rampSites(W, S.G, S.at);
+  sites(W, by, add); rampSites(W, S.G, S.at); if (Z) signPlan(W, S.G, by, add, free);
   const T0 = Nn ? { bags: .15, news: .03, cart: .022, bin: .05, plant: .05, bench: .02, util: .02, box: .025 } : Z ? { bags: .012, cart: .008, bin: .035, plant: .06, bench: .035, util: .02, box: .012, bike: .03 } : EU ? { wal: id == 'paris' ? .014 : 0, bags: .03, cart: .008, bin: .035, plant: .085, bench: .03, util: .02, box: .02, crate: .015, bike: .03 } : { bags: .045, cart: .010, bin: .0, plant: .06, bench: .008, util: .025, box: .05, crate: .05, bike: .05 };
   for (const e of E) { if (e.w < 1.6 || e.L < 24) continue; for (const q of [-1, 1]) for (let s = e.ta + 7 + R() * 5; s < e.L - e.tb - 7; s += 7 + R() * 5) { let r = R(), k = null; for (const n in T0) if ((r -= T0[n]) < 0) { k = n; break; } if (!k) continue; const o = S.at(e, s), nx = -o.tz * q, nz = o.tx * q, wall = k == 'plant' || k == 'bike' || k == 'crate' || k == 'util'; let hit = 0, x, z, prev = 0; const rad = { cart: 1.15, bench: .65, plant: .5, bags: .75, box: .4, crate: .4, bike: .75, news: .75, wal: .6 }[k] || .4;
       for (let d = Math.max(.5, e.w - 1.5); d < e.w + 9; d += .35) { x = o.x + nx * d; z = o.z + nz * d; const a = t.sd(x, z, 0), b = t.sd(x, z, 1); if (wall) { if (a > 1.4 && b < rad + .25 && prev > b) { hit = b > rad - .15 ? 1 : 0; if (!hit) break; break; } prev = b; } else if (a > rad + .22) { hit = b > rad + (k == 'cart' ? 1.3 : .5) ? 1 : 0; break; } }
