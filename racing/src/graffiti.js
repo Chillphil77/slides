@@ -1,8 +1,8 @@
 // Graffiti: pieces, tags and stickers from one atlas. Walls and vans take them in their own shader, posts, bins, boxes and signs get small decals.
 import * as T from 'three'; import { tex } from './load.js'; import { patch, WP } from './world.js'; import { LITPARS } from './car.js';
-export const GU = { uGf: { value: null }, uGd: { value: 0 } };
+export const GU = { uPl: { value: null }, uPw: { value: new Float32Array(16) }, uGf: { value: null }, uGd: { value: 0 } };
 const DENS = { nyc: 1, paris: .8, rome: .9, tokyo: .38, zurich: .55, monaco: .1 };
-export async function grafInit(W) { const d = DENS[W.id || W.name] || 0; GU.uGd.value = d; try { GU.uGf.value = await tex('tex/graf.webp', { srgb: true }); } catch (e) { GU.uGd.value = 0; console.warn('graffiti', e); } }
+export async function grafInit(W) { const d = DENS[W.id || W.name] || 0; GU.uGd.value = d; GU.uPl.value = await tex('tex/plast.webp', { repeat: true, half: W.q?.lod }); try { GU.uGf.value = await tex('tex/graf.webp', { srgb: true }); } catch (e) { GU.uGd.value = 0; console.warn('graffiti', e); } }
 // atlas: 4 murals 1024x256, 8 pieces 512x256, 24 tags 256x168 (white), 40 stickers 128x128
 export const GRECT = `float gh(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
   vec4 gfm(float i){ return vec4(mod(i,2.)*.5,floor(i/2.)*.125,.5,.125); } vec4 gfp(float i){ return vec4(mod(i,4.)*.25,.25+floor(i/4.)*.125,.25,.125); }

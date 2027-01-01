@@ -1,11 +1,11 @@
 // Jobs in the open worlds: parcels to collect and deliver against the clock; in Thailand injured animals to bring to the vet station.
 // Also the route finder that the map, the minimap and the direction arrow use.
 import * as T from 'three'; import { Navi, iconOf } from './navi.js';
-import { patch, WP } from './world.js'; import { LITPARS } from './car.js'; import { bake } from './street.js'; import { beastMat } from './beast.js'; import { mesh, tex, own } from './load.js'; import { t } from './text.js'; import { Phone } from './phone.js'; import { Pizza } from './pizza.js';
+import { patch, WP } from './world.js'; import { LITPARS } from './car.js'; import { bake } from './street.js'; import { beastMat } from './beast.js'; import { mesh, tex, own } from './load.js'; import { t } from './text.js'; import { Phone } from './phone.js'; import { Pizza } from './pizza.js'; import { hero } from './hero.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const AMB = [1, .62, .08], CYA = [.10, .75, 1], GRN = [.18, 1, .35];
 export class Jobs {
-  static async load(g, W) { if (!W.free || !W.traffic || W.id == 'arena' || g.o.mode != 'city') return null; const j = new Jobs(g, W); if (j.thai) await j.animals(); j.ph = new Phone(j); try { j.pz = await new Pizza(j).load(); } catch (e) { console.error('pizza', e); j.pz = null; } return j; }
+  static async load(g, W) { if (!W.free || !W.traffic || W.id == 'arena' || g.o.mode != 'city') return null; const j = new Jobs(g, W); if (j.thai) await j.animals(); j.ph = new Phone(j); try { j.pz = await new Pizza(j).load(); } catch (e) { console.error('pizza ' + (e?.stack || e)); j.pz = null; } try { await hero(g, W, j.pz?.map); } catch (e) { console.error('hero', e); } return j; }
   constructor(g, W) { this.g = g; this.W = W; this.tf = W.traffic; this.G = this.tf.G; this.thai = W.id == 'thai'; this.R = rng(7 + (Math.random() * 1e6 | 0)); this.job = null; this.wp = null; this.way = null; this.tm = 0; this.hold = 0; this.cool = 0; this.done = g.save.jobs ||= {};
     const E = this.G.E, A = this.A = this.G.N.map(() => []); for (const e of E) { const k = e.L * (e.cs >= 4 ? .8 : e.cs >= 2 ? 1 : 1.7) * (e.w < 2.4 ? 1.8 : 1); A[e.a].push([e, 1, e.b, k * (e.ow < 0 ? 1.7 : 1)]); A[e.b].push([e, -1, e.a, k * (e.ow > 0 ? 1.7 : 1)]); }
     // the part of the street network that can really be reached
