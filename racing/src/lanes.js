@@ -1,7 +1,8 @@
 // Road dressing: one ribbon per street, drawn as a multiply layer over the lit road. Edge lines, centre lines, polished wheel tracks, repairs, cracks, covers and litter are computed in the shader.
-import * as T from 'three'; import { tex } from './load.js'; import { NOISE } from './world.js';
+import * as T from 'three'; import { tex } from './load.js'; import { NOISE } from './world.js'; import { arrows } from './arrows.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x;
-export async function lanes(W) { if (W.id == 'safrica') { await run(W, true, e => e.cs < 4); return run(W, false, e => e.cs >= 4); } return run(W, W.id == 'thai'); }
+export async function lanes(W) { await strips(W); arrows(W); }
+async function strips(W) { if (W.id == 'safrica') { await run(W, true, e => e.cs < 4); return run(W, false, e => e.cs >= 4); } return run(W, W.id == 'thai'); }
 async function run(W, thai, ok) {
   const id = W.id, tr = W.traffic, t = W.track, lod = W.q.lod; if (!tr?.G.E.length || id == 'neo' || id == 'arena') return;
   const [dec, road] = thai ? [null, null] : await Promise.all([tex('tex/r_decal.webp', { srgb: true }), tex('tex/r_road.webp', { srgb: true, repeat: true })]); if (dec) { dec.anisotropy = lod ? 2 : 8; road.anisotropy = lod ? 2 : 8; }
