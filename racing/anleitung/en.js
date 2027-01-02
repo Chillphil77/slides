@@ -519,7 +519,7 @@ export const EN = {
  "Aufs Handy holen": "Put it on your phone",
  "Kein App Store, kein Konto. Du speicherst den Link als App, und das Spiel legt sich im Hintergrund auf dein Gerät.": "No App Store, no account. You save the link as an app, and the game stores itself on your device in the background.",
  "Danach fährst du auch ohne Internet": "After that you can drive without internet",
- "Lass das Spiel beim ersten Mal im WLAN offen. Im Hauptmenü siehst du den Fortschritt in Prozent und MB. Bei 100 Prozent sind alle Welten gespeichert, rund 290 MB, und es läuft auch im Flugmodus. Nur gegeneinander braucht es eine Verbindung.": "The first time, leave the game open on Wi-Fi. The main menu shows the progress in percent and MB. At 100 percent all worlds are saved, about 290 MB, and it even runs in flight mode. Only multiplayer needs a connection.",
+ "Lass das Spiel beim ersten Mal im WLAN offen. Im Hauptmenü siehst du den Fortschritt in Prozent und MB. Bei 100 Prozent sind alle Welten gespeichert, rund 375 MB, und es läuft auch im Flugmodus. Nur gegeneinander braucht es eine Verbindung.": "The first time, leave the game open on Wi-Fi. The main menu shows the progress in percent and MB. At 100 percent all worlds are saved, about 375 MB, and it even runs in flight mode. Only multiplayer needs a connection.",
  "Das Handy ist dein Lenkrad": "Your phone is the steering wheel",
  "Dreh das Handy wie ein Lenkrad, schieb mit dem Daumen oder tippe auf Pfeile. Wechseln geht mitten in der Fahrt mit dem Lenkung-Knopf links im Spielbild.": "Turn your phone like a steering wheel, slide with your thumb or tap arrows. Switch while driving with the steering button on the left.",
  "Bremse": "Brake",

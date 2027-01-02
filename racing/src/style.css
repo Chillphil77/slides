@@ -191,7 +191,7 @@ body:not(.citym) #cab,body:not(.citym) #rst{display:none!important}#hud .tr{righ
 
 #act #blu{width:78px}#act #blu.b1{background:#1f6bff;color:#fff}#act #blu.b2{background:#1f6bff;color:#fff;animation:blu .7s steps(2) infinite}@keyframes blu{0%{background:#1f6bff}50%{background:#e0252b}}#act #lmp.on{background:#ffc04d;color:#14110a}
 /* on foot */
-.onfoot #gas,.onfoot #brake,.onfoot #hb,.onfoot #nos,.onfoot #rev,.onfoot #gup,.onfoot #gdn,.onfoot #left,.onfoot #right,.onfoot #spd,.onfoot #hlt,.onfoot #hltb,.onfoot #wip,.onfoot #wnt,.onfoot #trk{display:none!important}.onfoot.tch #pad{display:block!important}.onfoot #rail{border-color:transparent;background:rgba(9,11,14,.34);width:128px;height:128px;border-radius:50%;margin-left:-64px;bottom:calc(var(--sb) + 14px)}#wlk.dim{opacity:.6}
+.onfoot #cab,.onfoot #gas,.onfoot #brake,.onfoot #hb,.onfoot #nos,.onfoot #rev,.onfoot #gup,.onfoot #gdn,.onfoot #left,.onfoot #right,.onfoot #spd,.onfoot #hlt,.onfoot #hltb,.onfoot #wip,.onfoot #wnt,.onfoot #trk{display:none!important}.onfoot.tch #pad{display:block!important}.onfoot #rail{border-color:transparent;background:rgba(9,11,14,.34);width:128px;height:128px;border-radius:50%;margin-left:-64px;bottom:calc(var(--sb) + 14px)}#wlk.dim{opacity:.6}
 #op p.dim a{color:inherit;text-decoration:underline}
 .bkn{max-width:440px;margin:14px auto 0;font-size:15px;color:#c9ced5;text-align:center}#offm{margin:6px 0 0;font-size:14px}#offm:empty{display:none}
 body:not(.tch) #ste,.onfoot #ste{display:none!important}
@@ -434,3 +434,5 @@ body:has(#pm.on) #ctl,body:has(#pm.on) #hud,body:has(#pm.on) #rdp{opacity:0;visi
 /* name and age side by side on the first page */
 #name .na{display:flex;gap:12px}#name .na label{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;pointer-events:auto}#name .na label.ag{flex:0 0 96px}#name .na span{font-size:15px;color:var(--dim)}#name .na input{width:100%;box-sizing:border-box}#name .ny{text-align:center}#name .ask input{border-color:var(--sig)}#name .agn{font-size:15px;line-height:1.4;margin:0;color:var(--paper);opacity:.85;max-width:420px}
 #name.kb .agn{font-size:13px}
+
+#sms .sa:has(button:nth-child(4)){flex-wrap:wrap}#sms .sa:has(button:nth-child(4)) button{flex:1 1 40%}
