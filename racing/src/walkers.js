@@ -37,6 +37,8 @@ export function extraClips(pp) { const M0 = pp.M, NB = 14, c = Object.fromEntrie
   for (const n of ['helm', 'till']) { for (let f = 0; f < 24; f++) pose({ ...SC, y: [0, .02, .02, 0], ln: n == 'helm' ? .02 : .06 }, Math.sin(f / 24 * 6.283) * .3); M0.clips.push({ n, nf: 24, T: 4.4, st: 0, sy: 1 }); }
   for (const [n, ln, hd] of [['cyc', .20, .02], ['cycs', .86, -.30]]) { for (let f = 0; f < 32; f++) { const s = Math.sin(f / 32 * 6.28319); pose({ ...SC, y: [0, .03 * s, .03 * s, 0], ln, hd, rl: .035 * s }, 0); } M0.clips.push({ n, nf: 32, T: 1, st: 0, sy: 1 }); }
   for (const n in POSES) { const p = POSES[n]; pose({ ...SC, y: [0, 0, 0, 0], ln: p.ln, hd: p.hd, rl: p.rl }, 0); M0.clips.push({ n, nf: 1, T: 4, st: 0, sy: 1 }); }
+  /* spare rows for bodies that are thrown about (spill.js) */
+  for (let i = 0; i < 3; i++) { pose({ ...SC, y: [0, 0, 0, 0] }, 0); M0.clips.push({ n: 'rag' + i, nf: 1, T: 4, st: 0, sy: 1 }); }
   // a drawn gun in both hands, and hands up
   { const A = { y: [-.10, -.06, 0, 0], ln: .07, 4: [-.16, -.42, 1], 5: [-.36, .16, 1], 6: [.10, -.30, 1], 7: [.24, .08, 1], 8: [.20, -1, .20], 9: [.10, -1, -.06], 11: [-.18, -1, -.10], 12: [-.12, -1, -.26] }; for (let f = 0; f < 24; f++) pose(A, Math.sin(f / 24 * 6.283) * .35); M0.clips.push({ n: 'gun', nf: 24, T: 3.4, st: 0, sy: 1 }); } copy('hands', 'wait', { 4: [.62, .10, .12], 5: [-.12, 1, .10], 6: [-.62, .10, .12], 7: [.12, 1, .10] });
   const q = new Int16Array(q0.length + qs.length), r = new Int16Array(r0.length + rs.length); q.set(q0); q.set(qs, q0.length); r.set(r0); r.set(rs, r0.length); pp.q = q; pp.r = r; pp.index(); }
