@@ -1,6 +1,6 @@
 // The Hardbrücke in Zurich-West: a real second level. The deck has its own distance fields and heights, so that one can drive up the
 // ramps, cross the quarter ten metres above the street, and pass underneath between the piers.
-import * as T from 'three'; import { mesh, pixels, own, tex } from './load.js'; import { patch, WP, NOISE } from './world.js'; import { LITPARS } from './car.js';
+import * as T from 'three'; import { mesh, pixels, own, tex } from './load.js'; import { patch, WP, NOISE } from './world.js'; import { LITPARS } from './car.js'; import { hbStation } from './hbst.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot;
 const inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if ((b > z) != (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 export class Deck {
@@ -39,7 +39,6 @@ export class Deck {
     const lamp = G([cy(.055, .10, 8.6, 0, 4.3, 0, grey), cy(.16, .18, .10, 0, .05, 0, grey, 0, 10), bx(.06, .06, 2.0, 0, 8.55, .95, grey), bx(.34, .09, .84, 0, 8.56, 2.05, '#2f3438'), bx(.26, .03, .66, 0, 8.50, 2.05, '#fff0d8', 1)]); W.pools.push(Object.assign(new Pool(W, lamp, W.propMat(), M.lamp.map(p => [...p]), 420, { cap: 130, cell: 60, mk }), { k: 1 }));
     /* where the map ends: concrete blocks and a board across the lanes */ const bl = [], bo = []; for (const [x0, z0, x1, z1, y] of M.ends) { const L = hyp(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 2.55)), h = Math.atan2(-(z1 - z0), x1 - x0); for (let i = 0; i < n; i++) { const k = (i + .5) / n, x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k; bl.push([x, this.h(x, z), z, h]); if (i % 2) bo.push([x, this.h(x, z), z, h]); } }
     const red = '#c8201a', wh = '#efefea', blk = G([bx(2.44, .42, .46, 0, .21, 0, '#a7a49b'), bx(2.44, .46, .22, 0, .64, 0, '#a7a49b'), bx(.5, .1, .24, -.7, .55, 0, '#f0b21c'), bx(.5, .1, .24, .7, .55, 0, '#f0b21c')]), brd = G([...[-1, 1].map(s => bx(.06, 1.1, .06, s * 1.0, 1.4, 0, grey)), ...[0, 1, 2, 3, 4].map(i => bx(.48, .34, .04, -.96 + i * .48, 1.62, 0, i % 2 ? wh : red)), cy(.09, .09, .16, -1.0, 2.0, 0, '#ff9a1f', 3.3), cy(.09, .09, .16, 1.0, 2.0, 0, '#ff9a1f', 3.3)]); for (const [g, it] of [[blk, bl], [brd, bo]]) W.pools.push(Object.assign(new Pool(W, g, W.propMat(), it, 260, { cap: it.length, cell: 60, mk }), { k: 1 }));
-    await this.stops(W, K, mk); }
+    await hbStation(W, K); }
   box(g, V, n) { const q = new Uint16Array(V.buffer), a = [65535, 65535, 65535], b = [0, 0, 0]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = q[i * 8 + k]; if (v < a[k]) a[k] = v; if (v > b[k]) b[k] = v; } g.boundingBox = new T.Box3(new T.Vector3(...a).divideScalar(65535), new T.Vector3(...b).divideScalar(65535)); g.boundingSphere = g.boundingBox.getBoundingSphere(new T.Sphere()); }
-  async stops() { }
 }

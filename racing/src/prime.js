@@ -1,7 +1,7 @@
 // Zurich-West around the Prime Tower: the stepped green glass tower, its three annexes, the asphalt square with its mounds, and the
 // industrial quarter around it with the right kind of facade on every surveyed footprint.
 import * as T from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { euBuild, euCut } from './europa.js';
+import { euBuild, euCut } from './europa.js'; import { HBROOF } from './hbst.js';
 const H = c => { const q = new T.Color(c); return [q.r, q.g, q.b]; }, hyp = Math.hypot;
 const inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if ((b > z) != (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 const dist = (P, x, z) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const [a, b] = P[i], [c, d] = P[(i + 1) % P.length], u = c - a, v = d - b, k = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v))); m = Math.min(m, hyp(x - a - u * k, z - b - v * k)); } return m; };
@@ -74,7 +74,7 @@ const LOT = [
   ['R',[[-1689.3,-1681.6],[-1725,-1704.7],[-1734.4,-1690.3],[-1721.9,-1682.3],[-1717.2,-1689.6],[-1701,-1679.3],[-1705.9,-1671.5],[-1698.1,-1667.2]]],
   ['O',[[-1649.7,-1582.1],[-1642.7,-1577.5],[-1641.9,-1578.8],[-1637.4,-1575.9],[-1632.9,-1583],[-1625.8,-1578.6],[-1602,-1615.7],[-1615.8,-1624.7],[-1611.7,-1631.9],[-1627.3,-1641.9],[-1636.8,-1627.2],[-1650.3,-1635.9],[-1645.9,-1642.8],[-1660.9,-1652.3],[-1664.8,-1646.1],[-1679,-1655],[-1689.2,-1639.1],[-1682.3,-1634.7],[-1694.6,-1615.4],[-1720.7,-1632.2],[-1708.5,-1651.4],[-1701.3,-1647.2],[-1691.4,-1663],[-1705.9,-1671.5],[-1701,-1679.3],[-1717.2,-1689.6],[-1721.9,-1682.3],[-1734.4,-1690.3],[-1725,-1704.7],[-1740.4,-1714.4],[-1745,-1707.6],[-1759,-1716.4],[-1769.4,-1700.6],[-1762.5,-1695.9],[-1779.2,-1669.6],[-1786.2,-1674],[-1796.3,-1658.2],[-1789.4,-1653.7],[-1798.2,-1639.5],[-1782.6,-1629.6],[-1778.1,-1636.2],[-1742.7,-1613.7],[-1739.2,-1619.3],[-1736.5,-1617.8],[-1735.8,-1618.9],[-1695.9,-1593.6],[-1692.2,-1599.1],[-1689.7,-1597.6],[-1688.8,-1598.9],[-1656.2,-1578],[-1651.6,-1585],[-1649.2,-1583.4]]],
   ['R',[[-1763,-1586.3],[-1788.8,-1595.3],[-1792.4,-1585.2],[-1787.8,-1583.5],[-1787.3,-1584.9],[-1766.2,-1577.5]]]];
-const NEW = [TW[4], CU, DI, PL], NB = NEW.map(box), LB = LOT.map(l => box(l[1]));
+const NEW = [TW[4], CU, DI, PL, ...HBROOF], NB = NEW.map(box), LB = LOT.map(l => box(l[1]));
 const hit = (P, b, x, z, m) => x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m && (inP(P, x, z) || dist(P, x, z) < m);
 const BB = [-2260, -2190, -1495, -1540];
 export const inPrime = (x, z, m = 1.2) => x > BB[0] && x < BB[2] && z > BB[1] && z < BB[3] && (NEW.some((P, i) => hit(P, NB[i], x, z, m + 2)) || LOT.some((l, i) => hit(l[1], LB[i], x, z, m)));
