@@ -1,5 +1,6 @@
 // The bank job: look around, fetch the tools, park the getaway car, drill the vault, grab what fits, lose the police, hide the bag.
 // Lives beside inside.js, which owns the room. Here is who stands in it, what the one button does and how the job goes on.
+import { Hand, kid } from './kids.js';
 import { lang, t } from './text.js'; import { paper, ready } from './sheet.js'; import { day } from './papers.js'; import { BASE } from './load.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, nf = n => Math.round(n).toLocaleString('de-CH'), pick = a => a[Math.random() * a.length | 0], L = a => a[lang()], esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const EYE = ['bk_cam', 'bk_grd', 'bk_vlt'], LO = .50, HI = .80, HOT = .88;
@@ -52,9 +53,11 @@ export class Heist {
   near(q, r) { return hyp(this.I.x - q[0], this.I.z - q[1]) < r; }
   lab() { const I = this.I, k = I.bk, j = this.job; if (!k || !j || I.cur != j.M.b || I.z > -.9) return null; if (j.i == 0) return this.look < 3 && this.near(k.at.eye[this.look], 1.5) ? 'b_spy' : null; if (j.i != 3 || !this.rob) return null; if (this.hit && hyp(I.x - this.hit.p.lx, I.z - this.hit.p.lz) < 4.3) return 'b_shout'; if (!this.open && this.near(k.at.drill, 1.05)) return this.dr ? 'b_press' : 'b_drill'; return null; }
   use() { const g = this.g, I = this.I, l = this.lab(), j = this.job; if (!l) return false; if (l == 'b_spy') { g.snd.play('shutter', { g: .16, r: 1.5 }); g.ui.toast(t(EYE[this.look]), 3.2); if (++this.look == 3) setTimeout(() => this.job == j && g.ui.toast(t('bk_seen'), 4), 2400); return true; }
-    if (l == 'b_shout') { this.hit = null; this.nx = 10 + Math.random() * 7; g.ui.dlg(g.save.name || t('you'), t('bk_hey'), 1.8, 1); g.snd.thump?.(.6); return true; }
+    if (l == 'b_shout') { if (kid(g)) { const p = this.hit.p, [X, Z] = I.w(p.lx, p.lz); this.sq = { t: 1.4, to: [X, I.cur.rz.fl + 1.35, Z] }; const H = g.foot?.tf.sqm; if (H) { H.jt.w = 0; H.jt.on = 0; } } this.hit = null; this.nx = 10 + Math.random() * 7; g.ui.dlg(g.save.name || t('you'), t('bk_hey'), 1.8, 1); g.snd.thump?.(.6); return true; }
     if (l == 'b_drill') { this.dr = { p: .28, h: 0, jam: 0 }; I.drl.visible = true; if (!this.hw) { this.hw = 1; g.ui.toast(t('bk_how'), 5); } this.pr = Math.max(this.pr, .001); this.gauge(1); g.snd.thump?.(.4); return true; }
     const D = this.dr; if (D && !(D.jam > 0)) { D.p = Math.min(1, D.p + .17); try { navigator.vibrate?.(18); } catch { } } return true; }
+  // under sixteen: a soaker in the hand while the bank is being robbed
+  soak(dt) { const g = this.g, I = this.I, tf = g.foot?.tf, j = this.job; if (!tf || !this.rob || this.dr || !j || I.cur != j.M.b || !kid(g)) return false; const H = tf.sqm ||= new Hand(g.world), q = this.sq; if (q && (q.t -= dt) > 0 && H.g.visible) { H.g.updateWorldMatrix(true, false); H.jt.step(g, H.g, H.nz, q.to, I.cur.rz.fl, dt, null, 9); } return true; }
   press() { if (this.dr && this.lab() == 'b_press') this.use(); }
   grab(q, v) { const g = this.g; this.bag += v; this.got++; g.snd.cash?.(); g.ui.toast(`${t('bk_' + q.k.slice(2))} +${nf(v)} Cr · ${t('bk_sack')} ${nf(this.bag)} Cr`); }
   // the shutters: fetch the tools, later drop the bag
