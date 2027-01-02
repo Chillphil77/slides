@@ -213,10 +213,12 @@ export class Gfx {
     this.blit(this.mOut, null); this.prevVP.copy(this.vpU); this.carP.copy(this.carM);
   }
   // what else moves: l = [[key, x, y, z, heading, width, length, height], ...]. A car as fast as the camera stands still in the picture and stays sharp, an oncoming one streaks.
+  /* room around the player's own machine that moves with it; a rider needs more of it than a car */
+  own(bk) { const a = this.mTAA?.uniforms.carBox, b = this.mOut?.uniforms.carBox; if (a) a.value.set(bk ? 2 : 1.25, bk ? 2.5 : 1.7, 2.9); if (b) b.value.set(bk ? 2 : 1.15, bk ? 2.5 : 1.6, 2.6); }
   bodies(l, cam, vx, vz, dt) {
     const B = this.bo, p = cam.position, f = this.bf = (this.bf || 0) + 1; for (const e of l) e[8] = (e[1] - p.x) ** 2 + (e[3] - p.z) ** 2; l.sort((a, b) => a[8] - b[8]); let n = 0;
     for (const e of l) { const k = e[0], m = k.mb_ ||= { f: 0 }, ok = m.f == f - 1, dx = ok ? e[1] - m.x : 0, dz = ok ? e[3] - m.z : 0, dy = ok ? e[2] - m.y : 0; let dh = ok ? e[4] - m.h : 0; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); m.f = f; m.x = e[1]; m.y = e[2]; m.z = e[3]; m.h = e[4];
-      if (n >= this.NB || e[8] > 14400 || dx * dx + dz * dz > 16) continue; B.a[n].set(e[1], e[3], Math.sin(e[4]), Math.cos(e[4])); B.b[n].set(e[5] / 2 + .12, e[6] / 2 + .15, e[2] + .1, e[2] + e[7] + .2); B.c[n].set(dx, dz, dh, dy); const rv = Math.hypot(dx / dt - vx, dz / dt - vz); B.w[n] = Math.max(0, Math.min(1, (rv - 9) / 16)); n++; }
+      if (n >= this.NB || e[8] > 14400 || dx * dx + dz * dz > 16) continue; B.a[n].set(e[1], e[3], Math.sin(e[4]), Math.cos(e[4])); const tw = e[5] < 1.2 && e[6] < 2.7; /* two wheels: the rider sits above the machine and leans out */ B.b[n].set(tw ? 1.1 : e[5] / 2 + .12, e[6] / 2 + .15, e[2] + .1, e[2] + (tw ? 2.2 : e[7] + .2)); B.c[n].set(dx, dz, dh, dy); const rv = Math.hypot(dx / dt - vx, dz / dt - vz); B.w[n] = Math.max(0, Math.min(1, (rv - 9) / 16)); n++; }
     B.n.value = n; }
   // keep frame time in budget by adapting the internal resolution
   adapt(dt) { this.acc = (this.acc || 0) + dt; this.cnt = (this.cnt || 0) + 1; if (this.acc < 1.2) return; const ms = this.acc / this.cnt * 1000; this.acc = this.cnt = 0; let s = this.scale;

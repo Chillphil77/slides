@@ -1,6 +1,6 @@
 // Web Audio: procedural combustion engines blended with recorded loops, tyres, wind, ambience, voice, radio.
 import { getBuf, BASE } from './load.js';
-const TR = [['Sunrise Drive', 0], ['Riviera Feeling', 0], ['Golden Lane', 0], ['Palm Boulevard', 0], ['Late Summer', 0], ['Block Heater', 3], ['Sky Full of Roads', 5], ['Iron Apex', 6], ['Till the Morning Finds Us', 1], ['Northern Lights', 1], ['Chrome Horizon', 2], ['Island Time', 4]];
+const TR = [['Sunrise Drive', 0], ['Riviera Feeling', 0], ['Golden Lane', 0], ['Palm Boulevard', 0], ['Late Summer', 0], ['Block Heater', 3], ['Sky Full of Roads', 5], ['Iron Apex', 6], ['Till the Morning Finds Us', 1], ['Northern Lights', 1], ['Chrome Horizon', 2], ['Island Time', 4], ['Rivers Made of Light', 5], ['Confetti Skies', 5], ['Before I\'m Older', 1], ['Windows Low', 3], ['Bottom of the Boulevard', 3]];
 // radio stations in dial order: name, MHz, genre, accent colour, songs
 export const ST = [['Riviera FM', 89.3, 'Happy Deep House', '#ffb347'], ['Horizon One', 93.7, 'Melodic House', '#4fc3ff'], ['Retro Drive', 97.2, 'Synthwave', '#ff5fc8'], ['Block 99', 99.9, 'Hip-Hop', '#c8a2ff'], ['Island Radio', 102.4, 'Reggae', '#6fdc7a'], ['Stadium FM', 104.8, 'Stadium Pop-Rock', '#ffe066'], ['Iron 107', 107.1, 'Heavy Metal', '#ff4b3a']].map(([n, f, g, c], i) => ({ i, n, f, g, c, t: TR.flatMap((t, k) => t[1] == i ? [k] : []) }));
 export const TRACKS = TR.map(t => [t[0], ST[t[1]].g, ST[t[1]]]); const FM = TR.map(t => ST[t[1]].f);
