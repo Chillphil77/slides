@@ -21,4 +21,4 @@ export class Riders {
   seat(e, k, dt, arms) { const q = this.pose(e, dt); return { M: (e.vis.root.updateMatrixWorld(true), e.vis.body.matrixWorld), k, seat: [0, 0], clip: e.cid, c2: e.cid + q.c, mix: q.k, helm: arms ? 3 : 1, col: this.leather(e) }; }
 }
 // the eye of the rider, for the views from the saddle: [height, along the bike]
-export const eye = (id, hood) => { const b = BK[id]; return hood ? [b.g[1] + .34, b.g[2] - .16] : [b.s[0] + (b.t == 'sport' || b.t == 'cafe' ? .53 : .72), b.s[1] + (b.t == 'sport' || b.t == 'cafe' ? .17 : .12)]; };
+export const eye = (id, hood) => { const b = BK[id]; if (b.t == 'quad') return hood ? [1.36, .02] : [1.53, -.30]; return hood ? [b.g[1] + .34, b.g[2] - .16] : [b.s[0] + (b.t == 'sport' || b.t == 'cafe' ? .53 : .72), b.s[1] + (b.t == 'sport' || b.t == 'cafe' ? .17 : .12)]; };
