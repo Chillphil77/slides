@@ -1,5 +1,5 @@
 // Paper that turns up on screen. The power company writes a letter with a payment slip, the police tear a fine off a pad. Every country has its own pad.
-import { lang } from './text.js';
+import { lang } from './text.js'; import { paper, ready } from './sheet.js'; export { ready };
 const L = a => a[lang()], nf = n => Math.round(n).toLocaleString('de-CH'), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 export const day = (d = new Date(), o = { day: '2-digit', month: '2-digit', year: 'numeric' }) => d.toLocaleDateString(lang() ? 'en-GB' : 'de-CH', o), clock = (d = new Date()) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 // c: police colour, a: second colour, p: paper, q: sheet underneath, n: form title in the country's own words
@@ -12,6 +12,8 @@ const sign = n => { let h = 7, s = 'M4 22'; for (const c of n + 'x') h = (h * 31
 // the fine: a sheet from the police pad with its carbon copy
 export function fine(N, { sum, why, at, plate, no }) { const P = PAD[N.c] || PAD.zh, r = (k, v, w) => `<div class="${w || ''}"><i>${L(k)}</i><b>${esc(v)}</b></div>`;
   return { cls: P.neo ? 'neo' : '', css: `--c:${P.c};--a:${P.a};--p:${P.p};--q:${P.q}`, html: `<div class="pad"><header>${star}<div><b>${P.o}</b><small>${P.n}</small></div></header><h3>${L(['Busse', 'Fine'])}<span class="num">№ ${no}</span></h3><section>${r(['Datum', 'Date'], day())}${r(['Zeit', 'Time'], clock())}${r(['Ort', 'Place'], at, 'w')}${plate ? r(['Kontrollschild', 'Plate'], plate, 'w') : ''}${r(['Tatbestand', 'Offence'], why, 'w h')}</section><footer><div><i>${L(['Betrag', 'Amount'])}</i><strong class="num">${nf(sum)}<small>Cr</small></strong></div><div><i>${L(['Unterschrift', 'Officer'])}</i>${sign(why + no)}</div></footer></div>` }; }
+// prints it onto real paper as soon as the light map is there
+export const real = (box, k) => { const el = box.querySelector(k ? '.pad' : '.lt'); if (!el || box.classList.contains('neo')) return; const P = PAD[k] || {}; paper(box, el, k ? 'pad' : 'letter', k ? { notch: 2.6, under: P.q, seed: 5 } : {}); };
 // a made-up payment code: looks like one, says nothing
 const code = (() => { let s; return () => { if (s) return s; const n = 21, f = (x, y) => { const c = (X, Y) => { const u = Math.max(Math.abs(x - X), Math.abs(y - Y)); return u < 5 ? (u < 2 || u == 3 ? 1 : 0) : -1; }; for (const [X, Y] of [[3, 3], [17, 3], [3, 17]]) { const v = c(X, Y); if (v >= 0) return v; } return (x * 7919 + y * 104729 + x * y * 31) % 97 % 2; }; let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (f(x, y) && (Math.abs(x - 10) > 2 || Math.abs(y - 10) > 2)) d += `M${x} ${y}h1v1h-1z`; return s = `<svg viewBox="-1 -1 23 23" shape-rendering="crispEdges"><path d="${d}"/><path d="M8.500 8.500h4v4h-4z"/></svg>`; }; })();
 // the reminder: a letter on white paper, folded twice, with a slip to tear off
