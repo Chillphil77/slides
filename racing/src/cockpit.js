@@ -15,7 +15,7 @@ KIT.p = { ...KIT.d, gl: [.75, .88, 1], sl: 0x1b2333 }; // patrol car: computer, 
 const smooth = d => { const w = d.width, h = d.height, r = Math.max(2, Math.round(w * .016)); let a = new Float32Array(w * h), b = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d.data[i * 4];
   const run = (n, m, sn, sm) => { for (let j = 0; j < m; j++) { let s = 0; const at = i => a[j * sm + cl(i, 0, n - 1) * sn]; for (let i = -r; i <= r; i++) s += at(i); for (let i = 0; i < n; i++) { b[j * sm + i * sn] = s / (2 * r + 1); s += at(i + r + 1) - at(i - r); } } [a, b] = [b, a]; };
   for (let k = 0; k < 3; k++) { run(w, h, 1, w); run(h, w, w, 1); } return a; };
-export const cockOf = c => ({ c0: 'a', c6: 'a', c5: 'c', c7: 'c', c8: 'd', c10: 'd', c11: 'd' })[c] || 'b';
+export const cockOf = c => ({ c0: 'a', c6: 'a', c10: 'a', c5: 'c', c7: 'c', c8: 'd', c11: 'd' })[c] || 'b';
 export const cockLoad = async k => { const K = KIT[k], o = { srgb: true }; const [p, d, w, m, dirt, pn, wn] = await Promise.all([tex(`cock/${k}.webp`, o), pixels(`cock/${k}_d.webp`), tex(`cock/${K.w}.webp`, o), tex(`cock/${K.m}.webp`, o), tex('cock/dirt.webp'), tex(`cock/${k}_n.webp`), tex(`cock/${K.w}_n.webp`)]); return { k, p, d, w, m, dirt, pn, wn }; };
 const MAPF = `#include <map_fragment>
 vec3 cP=(uBI*vec4(vWp,1.)).xyz, cN=vec3(0.,0.,-1.); vec3 pl=diffuseColor.rgb; float lu=dot(pl,vec3(.3,.55,.15)), gls=.3; mat3 b2w=transpose(mat3(uBI)); diffuseColor.rgb=pl*uAl/(1.+pl*1.6);

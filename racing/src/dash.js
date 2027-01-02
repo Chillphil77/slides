@@ -3,7 +3,7 @@
 import * as T from 'three'; import { models } from './pizza.js'; import { tex } from './load.js'; import { LITPARS, litUniforms } from './car.js';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), PV = { ch: [0, .05022, 0], ca: [.03325, .04093, .0017], dh: [0, .05909, .02739] };
 // where it stands: place in the plate (u, v), turned towards the driver, size
-const AT = { a: [.640, .588, .34, 1], b: [.690, .560, .42, .95], c: [.665, .655, .40, .95], d: [.650, .642, .38, 1.05] };
+const AT = { a: [.640, .588, .34, 1], b: [.690, .560, .42, .95], c: [.665, .655, .40, .95], d: [.648, .606, .38, 1] };
 const OWN = { c0: 'dog', c10: 'dog', c6: 'dog', c1: 'cat', c8: 'cat', c4: 'cat' };
 // own cars have a fixed one, every third stolen car has one too, taxis always a cat
 export const dashOf = (g, e) => { if (!g.world?.free || g.o?.mode != 'city') return null; const l = e.loan; if (!l) return OWN[g.cid] || null; if (/pol|bus|tram|van/.test(l.k)) return null; if (/taxi/.test(l.k)) return 'cat'; const h = Math.abs(Math.round((l.col?.r ?? .3) * 977 + (l.col?.g ?? .6) * 389 + l.k.length * 31)) % 6; return h == 1 ? 'dog' : h == 4 ? 'cat' : null; };

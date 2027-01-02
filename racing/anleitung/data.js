@@ -1,6 +1,6 @@
 // everything the page can explain; one entry = one search hit
 export const PLAY = 'https://bleifuss.philippjeker.com';
-export const TRACKS = [['Sunrise Drive', 0], ['Riviera Feeling', 0], ['Golden Lane', 0], ['Palm Boulevard', 0], ['Late Summer', 0], ['Block Heater', 3], ['Sky Full of Roads', 5], ['Iron Apex', 6], ['Till the Morning Finds Us', 1], ['Northern Lights', 1], ['Chrome Horizon', 2], ['Island Time', 4]];
+export const TRACKS = [['Sunrise Drive', 0], ['Riviera Feeling', 0], ['Golden Lane', 0], ['Palm Boulevard', 0], ['Late Summer', 0], ['Block Heater', 3], ['Sky Full of Roads', 5], ['Iron Apex', 6], ['Till the Morning Finds Us', 1], ['Northern Lights', 1], ['Chrome Horizon', 2], ['Island Time', 4], ['Rivers Made of Light', 5], ['Confetti Skies', 5], ['Before I’m Older', 1], ['Windows Low', 3], ['Bottom of the Boulevard', 3]];
 export const ST = [['Riviera FM', 89.3, 'Happy Deep House', '#ffb347'], ['Horizon One', 93.7, 'Melodic House', '#4fc3ff'], ['Retro Drive', 97.2, 'Synthwave', '#ff5fc8'], ['Block 99', 99.9, 'Hip-Hop', '#c8a2ff'], ['Island Radio', 102.4, 'Reggae', '#6fdc7a'], ['Stadium FM', 104.8, 'Stadium Pop-Rock', '#ffe066'], ['Iron 107', 107.1, 'Heavy Metal', '#ff4b3a']];
 export const WORLDS = [
   ['zurich', 'c_zurich', 'Zürich', 'Freie Welt', 'Hauptbahnhof, Bahnhofstrasse, Paradeplatz, Limmatquai, Prime Tower. Gib deine Strasse ein und fahr hin, oder nimm das Boot.'],
@@ -17,7 +17,9 @@ export const WORLDS = [
   ['tokyorace', 'tokyo', 'Tokio', 'Rennstrecke', 'Rennen durch Shibuya und Aoyama.'],
   ['furka', 'furka', 'Furkapass', 'Rennstrecke', 'Alpenpass mit Haarnadelkurven, Fels, Kühen und plötzlichem Schnee.'],
   ['bigsur', 'bigsur', 'Big Sur', 'Rennstrecke', 'Highway 1 in Kalifornien, direkt über dem Pazifik.']];
-export const CARS = [['c0', 'Stallion 390', 'Oldtimer, 1967', 239], ['c6', 'Albion GT', 'Oldtimer, 1961', 230], ['c1', 'Kaido RZ', 'Tuner, 1998', 405], ['c2', 'Falke RS', 'Sportwagen', 385], ['c4', 'Vento S', 'Supersportwagen', 530], ['c3', 'Tormenta V12', 'Supersportwagen', 574], ['c5', 'Nyx Hyper', 'Hypercar', 860], ['c7', 'LM-X', 'Prototyp', 520], ['c8', 'Ranchero 4x4', 'Pick-up', 210], ['c9', 'Sovereign V8', 'Luxus-Geländewagen', 452]];
+export const CARS = [['c0', 'Stallion 390', 'Oldtimer, 1967', 239], ['c6', 'Albion GT', 'Oldtimer, 1961', 230], ['c10', 'Boulevard 64', 'Lowrider mit Hydraulik, 1964', 224], ['c1', 'Kaido RZ', 'Tuner, 1998', 405], ['c2', 'Falke RS', 'Sportwagen', 385], ['c4', 'Vento S', 'Supersportwagen', 530], ['c3', 'Tormenta V12', 'Supersportwagen', 574], ['c5', 'Nyx Hyper', 'Hypercar', 860], ['c7', 'LM-X', 'Prototyp', 520], ['c8', 'Ranchero 4x4', 'Pick-up', 210], ['c11', 'Bulldog R', 'Pick-up, 2026', 522], ['c9', 'Sovereign V8', 'Luxus-Geländewagen', 452]];
+export const BIKES = [['m2', 'Raijin 900', 'Superbike', 112], ['m1', 'Scarlatto 1100', 'Superbike', 132], ['m3', 'Vektor X1', 'Superbike', 148], ['m4', 'Tempesta RR', 'Rennmaschine', 166], ['m5', 'Volta E-Racer', 'Elektro-Motorrad', 140], ['m6', 'Iron Saint', 'Chopper, 1974', 62], ['m7', 'Highway Duke', 'Cruiser', 74], ['m8', 'Savanna 450', 'Enduro mit Gepäck', 46], ['m9', 'Bellina 125', 'Roller, 1966', 16], ['m10', 'Mudhorn 850', 'Quad', 62]];
+export const CALLS = [["cr_parc", "Unbekannte Nummer", "Der erste Anruf", "Ruby? Endlich. Wir brauchen das Paket. Die Adresse kommt aufs Handy. Und Ruby: nicht reinschauen.", "Ruby? Finally. We need the package. The address is on your phone. And Ruby: don’t look inside."], ["dn_debt", "Don Renzo", "Du hast sein Auto gerammt", "Jemand hat meinen Wagen gerammt. Meine Leute sagen, das warst du. Komm vorbei. Wir müssen uns kennenlernen.", "Somebody hit my car. My people say it was you. Come by. We should get to know each other."], ["ru_mob1", "Ruby", "Nach der Rechnung", "Fünfundzwanzigtausend? War die Kiste aus Gold?", "Twenty-five grand? Was that thing made of gold?"], ["hb_bkplan", "Unbekannte Nummer", "Der Bankraub", "Hör gut zu. Schlüsselbank, Bahnhofstrasse. Im Tresor liegt mehr, als du in zehn Leben ausgeben kannst. Geh rein und schau dich um. Kamera, Wachmann, Tresor. Und benimm dich wie ein Kunde.", "Listen carefully. Schlüsselbank, Bahnhofstrasse. There is more in that vault than you could spend in ten lifetimes. Go in and look around. Camera, guard, vault. And act like a customer."], ["ni_hi2", "Nico", "Geht trotzdem ran", "Ich hab schon ein schlechtes Gefühl. Schick die Adresse.", "I already have a bad feeling about this. Send me the address."], ["ku_2", "Kundin, 82", "Pizza zu spät", "Ich bin zweiundachtzig. Ich habe nicht mehr so viel Zeit, Schätzchen!", "I’m eighty-two, dear. I don’t have that kind of time!"], ["ku_4", "Kundschaft", "Pizza im Fluss", "Die App sagt, du stehst im Fluss. Stehst du im Fluss?", "The app says you’re in the river. Are you in the river?"], ["dn_free", "Don Renzo", "Schulden bezahlt", "Wir sind quitt. Das Buch ist zu. Und fahr vorsichtig. Die meisten Autos hier gehören mir.", "We’re even. The book is closed. And drive carefully. Most of the cars around here are mine."]];
 export const KEYS = { ArrowUp: ['↑', 'Gas geben', 'Auch mit W.'], KeyW: ['W', 'Gas geben', 'Auch mit Pfeil hoch.'], ArrowDown: ['↓', 'Bremsen', 'Auch mit S.'], KeyS: ['S', 'Bremsen', 'Auch mit Pfeil runter.'], ArrowLeft: ['←', 'Nach links lenken', 'Auch mit A.'], KeyA: ['A', 'Nach links lenken', 'Auch mit Pfeil links.'], ArrowRight: ['→', 'Nach rechts lenken', 'Auch mit D.'], KeyD: ['D', 'Nach rechts lenken', 'Auch mit Pfeil rechts.'],
   Space: ['Leertaste', 'Handbremse', 'Im Freestyle ist das die Drifttaste, auf dem Motorrad der Wheelie.'], ShiftLeft: ['Shift', 'Nitro', 'Kurzer Extraschub, wenn das Auto Nitro eingebaut hat. Zu Fuss rennst du damit.'], KeyQ: ['Q', 'Runterschalten', 'Nur bei manuellem Getriebe.'], KeyE: ['E', 'Hochschalten', 'Nur bei manuellem Getriebe.'], KeyR: ['R', 'Zurück auf die Strasse', 'Wenn du feststeckst oder auf dem Dach liegst.'], KeyT: ['T', 'Scheibenwischer', 'Wäscht Regen, Schlamm und Staub weg.'], KeyB: ['B', 'Scheibe rausschlagen', 'Geht, sobald die Frontscheibe gesprungen ist.'], KeyF: ['F', 'Aussteigen und einsteigen', 'Auch in fremde Autos.'],
   KeyX: ['X', 'Rückwärtsgang', 'Nochmal drücken für vorwärts.'], KeyL: ['L', 'Taschenlampe', 'Zu Fuss, wenn es dunkel ist.'], KeyG: ['G', 'Blaulicht und Sirene', 'Nur im Polizeiauto.'], KeyI: ['I', 'Missionshilfe', 'Grosse Pfeile auf der Strasse bis zum Ziel.'], KeyC: ['C', 'Ansicht wechseln', 'Oder direkt mit den Zahlen 1 bis 7.'], KeyV: ['V', 'Auto wechseln', 'In der freien Welt und im Freestyle.'], KeyH: ['H', 'Hupen', 'Mitspieler hören dich.'], KeyM: ['M', 'Radio öffnen', 'Zeigt das Radio oben rechts.'], KeyN: ['N', 'Nächster Song', 'Springt zum nächsten Lied.'], KeyP: ['P', 'Pause', 'Auch mit Esc.'], Escape: ['Esc', 'Pause', 'Auch mit P.'],
@@ -28,6 +30,7 @@ export const FN = {
   'Spielarten': [
     ['Schnelles Rennen', 'Strecke, Tageszeit, Runden und Zahl der Gegner wählen, dann los.', 'quick race runden'],
     ['Karriere', 'Cups mit mehreren Rennen, die immer schwieriger werden, bis zum Weltmeister. Für den nächsten Cup brauchst du das Podium.', 'cup meisterschaft weltmeister pokal punkte'],
+    ['Geschichte', 'Sechs Kapitel von Zürich über Rom, Tokio, Paris und New York bis Monte Carlo. Du bist Ruby oder Nico, und das Handy klingelt.', 'story kapitel ruby nico luigi handlung'],
     ['Zeitfahren', 'Allein gegen die Uhr. Deine Bestzeit bleibt gespeichert.', 'bestzeit uhr'],
     ['Training', 'Eine farbige Ideallinie zeigt dir den Weg: Grün heisst Gas, Gelb Achtung, Rot bremsen.', 'ideallinie üben lernen'],
     ['Freie Welt', 'Neun offene Welten ohne Zeitdruck. Fahr, wohin du willst, und finde alle Sehenswürdigkeiten.', 'open world gta stadt frei'],
@@ -45,19 +48,26 @@ export const FN = {
     ['Treppen', 'Fahr mit dem Auto oder dem Motorrad die grossen Treppen hoch und runter. Es rüttelt kräftig.', 'treppe stufen runterfahren'],
     ['Geländer durchbrechen', 'Wer hart genug ins Geländer fährt, bricht durch und landet im Fluss oder im See.', 'wasser fluss brücke see'],
     ['Boot fahren', 'In Zürich, Paris, Rom, Thailand und Kapstadt liegen Boote am Ufer. Geh hin, steig ein und fahr los. Zum Aussteigen steuerst du ans Ufer.', 'boot schiff motorboot longtail see fluss meer limmat seine tiber wasser'],
+    ['Jetski', 'Einige liegen neben den Booten. Aufsteigen, Gas geben und über die Wellen springen.', 'jetski wasser wellen springen'],
+    ['Über die Klippe', 'Hart genug in die Leitplanke, und sie bricht. In Big Sur geht es danach weit nach unten. In den Einstellungen ausschaltbar.', 'leitplanke klippe sturz abgrund'],
     ['Knopfgrösse', 'Klein, normal oder gross. In den Einstellungen, damit auf kleinen Handys mehr vom Spiel zu sehen ist.', 'buttons tasten gross klein handy'],
     ['Zurücksetzen', 'Steckst du fest, stellt dich ein Knopf wieder auf die Strasse.', 'reset feststecken']],
   'Wetter und Scheibe': [
     ['Regen', 'Tropfen laufen über die Scheibe, die Strasse spiegelt und wird rutschig. Dazu Blitz und Donner.', 'regen nass gewitter pfützen'],
+    ['Pfützen', 'Fahr hindurch, und es spritzt. Wer daneben steht, wird nass und schimpft.', 'pfütze nass spritzen passanten'],
     ['Schnee', 'Am Furkapass kann es plötzlich schneien. Dann wird die Strasse glatt.', 'winter schneefall glatt'],
     ['Schlamm und Staub', 'Auf Feldwegen spritzt Dreck auf die Scheibe und bleibt am Auto kleben.', 'dreck schmutzig matsch'],
     ['Scheibenwischer', 'Ein Knopf wischt die Scheibe frei. Bei Regen laufen die Wischer von selbst.', 'wischer sauber putzen'],
     ['Gesprungene Scheibe', 'Harte Schläge hinterlassen Risse im Glas.', 'riss glas kaputt'],
     ['Scheibe rausschlagen', 'Ist die Scheibe gesprungen, schlägst du sie mit zwei Schlägen raus. Danach pfeift der Wind ins Auto, bis du reparierst.', 'glas kaputt fenster'],
     ['Tageszeiten', 'Morgen, Mittag, Sonnenuntergang, Dämmerung, Nacht oder Regen.', 'nacht licht sonne'],
+    ['Datum und Wetterbericht', 'Im Spiel gilt das Datum deines Geräts, dazu kommt jeden Tag ein erfundener Wetterbericht.', 'datum kalender wetterbericht prognose'],
     ['Wetter wechseln', 'In der Pause schaltest du Regen oder Schnee an und aus.', 'wetter umstellen']],
   'Autos und Garage': [
-    ['Zehn Autos', 'Vom Oldtimer über den Pick-up bis zum Hypercar mit 1170 PS.', 'fahrzeuge wagen'],
+    ['Zwölf Autos', 'Vom Oldtimer über Lowrider und Pick-up bis zum Hypercar mit 1170 PS.', 'fahrzeuge wagen'],
+    ['Motorräder, Roller und Quad', 'Neun Zweiräder und ein Quad stehen in der Garage auf einer eigenen Zeile. Du kannst damit auch Rennen fahren.', 'motorrad töff chopper cruiser vespa roller quad enduro'],
+    ['Lowrider', 'Der Boulevard 64 hebt und senkt sich mit Hydraulik.', 'hydraulik hüpfen lowrider'],
+    ['Wackeldackel und Glückskatze', 'In einigen Autos steht auf dem Armaturenbrett ein Dackel, der nickt, oder eine Katze, die winkt. Im Rennen bleiben sie zu Hause.', 'wackeldackel hund katze winkekatze maneki neko armaturenbrett cockpit'],
     ['Farbe, Lack und Felgen', 'Glanz, Metallic, Perleffekt, Matt oder Chrom, dazu verschiedene Felgen.', 'lackieren design aussehen'],
     ['Kleber aufs Auto', 'In der Garage: Totenkopf, Flammen, Blitz, Startnummer und mehr. Zieh sie mit dem Finger an die richtige Stelle, mit zwei Fingern drehst und vergrösserst du. Einmal oder als Muster übers ganze Auto.', 'sticker aufkleber logo tuning totenkopf flammen design folie'],
     ['Dein Name auf dem Auto', 'Schreib einen eigenen Text und wähle aus fünf Schriften und mehreren Farben.', 'schrift beschriften text name sticker kleber'],
@@ -67,12 +77,19 @@ export const FN = {
     ['Auto wechseln', 'In der freien Welt und im Freestyle sind alle Autos gratis.', 'wechseln gratis'],
     ['Fremde Autos nehmen', 'Steig aus, geh zu irgendeinem Auto auf der Strasse und fahr damit weiter: Taxi, Bus, Tuk-Tuk, Kleinwagen.', 'klauen einsteigen taxi bus tuktuk'],
     ['Motorrad und Wheelie', 'Nimm ein Motorrad auf der Strasse. Mit dem Wheelie-Knopf hebst du das Vorderrad. Zu weit nach hinten, und du kippst.', 'motorrad töff moto bike wheely'],
+    ['Sturz vom Motorrad', 'Krachst du in ein Auto, fliegst du vom Sattel, rollst ab und rutschst über den Asphalt.', 'sturz unfall motorrad fallen'],
+    ['Velo und Verstecken', 'Nimm ein Velo, oder duck dich hinter eine Mülltonne, bis die Polizei vorbei ist.', 'fahrrad velo verstecken mülltonne flucht'],
+    ['Tram und Bus', 'Steig an der Haltestelle ein und fahr mit.', 'tram bus haltestelle mitfahren öv'],
     ['E-Trottinett', 'In den Städten stehen grüne E-Trottinetts herum. Nimm eines und flitz damit durch die Gassen.', 'scooter trotti roller elektro trottinett'],
+    ['Akku', 'Elektrische Fahrzeuge haben eine Anzeige. Ist der Akku leer, suchst du dir ein anderes.', 'akku batterie strom leer'],
     ['Skateboard', 'Zu Fuss kannst du Skateboards nehmen. Zum Flüchten sind sie ziemlich langsam.', 'skaten brett'],
     ['Aus dem Auto springen', 'Auf der Flucht springst du aus dem fahrenden Auto und rennst leicht verletzt weiter.', 'rausspringen abspringen'],
     ['Taschenlampe', 'Ist es dunkel, leuchtest du zu Fuss mit der Lampe.', 'licht nacht lampe'],
     ['Schaufenster', 'Fahr oder schlag die Scheibe eines Ladens ein. Der Alarm geht los, du greifst zu und musst abhauen. Erst wenn du weit genug weg bist, zählt die Beute.', 'laden shop klauen scheibe alarm einbruch beute'],
     ['Zu Fuss gehen', 'Aussteigen, herumlaufen, rennen und umsehen.', 'aussteigen laufen'],
+    ['Essen', 'Knurrt der Magen, gehst du in ein Lokal, bestellst am Tresen und isst den Burger auch wirklich.', 'hunger energie burger restaurant café bäckerei essen'],
+    ['Läden und Rollladen', 'Viele Läden kannst du betreten. Hinter manchen Rollläden kauft jemand deine Beute, ohne zu fragen.', 'laden shop rollladen hehler beute verkaufen'],
+    ['Schwimmen und tauchen', 'Fällst du ins Wasser, schwimmst du ans Ufer und bist danach eine Weile nass. Wo es tief genug ist, kannst du tauchen.', 'schwimmen tauchen wasser nass'],
     ['Ruby oder Nico', 'Wähle in den Einstellungen, als wer du aussteigst und fährst. Gilt ab der nächsten Fahrt.', 'figur charakter held girl boy kurier kurierin spielerin']],
   'Polizei': [
     ['Kontrolle', 'Zu schnell oder ein Unfall, und die Polizei will dich anhalten. Halte an, dann kommt ein Beamter zu dir und du zahlst eine Busse.', 'anhalten busse strafe'],
@@ -81,6 +98,8 @@ export const FN = {
     ['Aussteigen!', 'Bist du geflüchtet und wirst gestellt, zieht die Polizei die Waffe und ruft, du sollst aussteigen.', 'waffe verhaften festnahme'],
     ['Polizeiauto stehlen', 'Steig in einen Streifenwagen, schalte Blaulicht und Sirene ein und fahr los. Auch das Cockpit ist das der Polizei.', 'blaulicht sirene klauen streifenwagen'],
     ['Blitzer', 'In den Städten stehen Radarfallen. Wer zu schnell ist, bekommt ein Beweisfoto.', 'radar foto geblitzt'],
+    ['Polizeifoto', 'Bei groben Vergehen blitzt es auf der Wache: einmal von vorn, einmal von der Seite.', 'mugshot foto verhaftet gefängnis'],
+    ['Kindermodus', 'Vor der ersten Szene mit Waffen fragt das Spiel nach dem Alter. Unter 16 halten alle bunte Wasserpistolen und Soaker in der Hand, und es spritzt.', 'kinder alter wasserpistole soaker jugendschutz waffen eltern'],
     ['Wasserpolizei', 'Auf Flüssen und Seen gilt auch ein Tempolimit. Wer zu schnell fährt, bekommt Besuch vom Patrouillenboot. Anhalten und zahlen oder abhauen: Ausser Sichtweite haben sie dich verloren.', 'boot polizei patrouille see fluss blaulicht flucht verfolgung'],
     ['Polizei ausschalten', 'In den Einstellungen unter «Polizei».', 'aus keine polizei']],
   'Missionen': [
@@ -90,16 +109,26 @@ export const FN = {
     ['Zerbrechlich!', 'Fahr schnell, aber ohne Schaden: Jeder Rempler kostet Lohn.', 'auftrag mission vorsichtig'],
     ['Tiere retten', 'In Thailand brauchen ein Hund, ein Affe und ein Büffelkalb Hilfe. Lad das Tier ein und bring es rechtzeitig zur Tierstation.', 'hund affe büffel tierstation mission'],
     ['Bankräuber verfolgen', 'Im Polizeiwagen oder in Zivil: Bleib dran, ramm das Fluchtauto und nimm die Täter fest.', 'räuber polizei verhaften jagd mission'],
+    ['Bankraub', 'Bank ansehen, Werkzeug holen, Fluchtauto parkieren, Tresor aufbohren und abhauen. Der Coup läuft in Zürich an der Bahnhofstrasse.', 'bank tresor bohren raub coup maske'],
+    ['Tauch-Auftrag', 'Ein Koffer liegt am Grund. Such ihn zwischen Fischen und verrosteten Velos, bevor die Luft ausgeht.', 'tauchen koffer pistole fluss grund fische'],
+    ['Kisten stapeln', 'Kisten schieben, hochheben und stapeln. Manchmal baust du daraus eine Treppe auf den Container.', 'kisten schieben stapeln container treppe'],
+    ['Schulden bei Don Renzo', 'Du hast sein Auto gerammt. Jetzt arbeitest du 25’000 Credits ab, Auftrag für Auftrag.', 'mafia mobster schulden renzo'],
     ['Taxi fahren', 'Hol Leute ab und bring sie rechtzeitig an ihr Ziel.', 'taxi fahrgast passagier trinkgeld mission'],
+    ['Hotelgast abholen', 'Der Portier hat den Koffer schon bereit. Halte vor dem Hoteleingang, lass den Gast einsteigen und bring ihn zu einer Sehenswürdigkeit oder an eine Adresse in der Stadt.', 'hotel portier gast koffer gepäck taxi mission'],
     ['Pizza-Kurier', 'Phil’s Pizza World braucht dich: Auto oder Roller, drei heisse Pizzen, drei Adressen. Am Schluss gibt es Sterne und Trinkgeld.', 'pizza liefern kurier roller trinkgeld bewertung phil mission'],
     ['Paket übers Wasser', 'Mit dem Auto kommst du nicht hin. Nimm ein Boot, leg an und bring das Paket zu Fuss ans Ziel.', 'boot paket auftrag mission fluss see'],
     ['Wassertaxi', 'Hol einen Fahrgast am Steg ab und bring ihn rechtzeitig zum anderen Ufer.', 'boot taxi fahrgast mission steg'],
     ['Heisse Ware', 'Die Wasserpolizei ist dir auf den Fersen. Häng sie mit dem Boot ab und liefere: 3200 Credits.', 'boot flucht polizei mission schmuggel'],
     ['Auftrag per SMS', 'Beim Herumfahren kommt plötzlich eine Nachricht: ein Fahrgast, ein Räuber auf der Flucht, ein bestelltes Auto oder ein Paket. Annehmen oder ablehnen.', 'handy nachricht sms telefon mission'],
+    ['Anrufe', 'Manchmal klingelt es. Du hörst die Stimme, liest mit und nimmst an oder legst auf. Auflegen kann Folgen haben.', 'telefon anruf handy klingeln stimme'],
+    ['Stromrechnung', 'Kein Geld, kein Licht. Mit Lieferungen bezahlst du die Mahnung.', 'rechnung mahnung strom geld'],
+    ['Jemand im Wasser', 'Wirf den Rettungsring oder schwimm hin und zieh die Person ans Ufer.', 'rettungsring retten ertrinken hilfe'],
+    ['Strassenrennen bei Nacht', 'Eine Einladung per Handy: kein Pokal, keine Kameras, viel Geld.', 'illegal rennen nacht einladung'],
     ['Missionshilfe', 'Grosse Pfeile auf der Strasse zeigen den Weg zum Ziel. Ein- und ausschalten mit dem Navi-Knopf oder I.', 'navi pfeile route weg'],
+    ['Deine Flagge', 'Wenn du willst, gibst du dein Land an. Deine Flagge steht dann neben deinem Namen in Lobby, Resultat und Rangliste.', 'land flagge nation rangliste gegeneinander'],
     ['Hilfe rufen', 'Mit Mitspielern schickst du im Chat «Hilf mir bei der Mission». Die anderen bekommen eine Route zu dir.', 'chat route gemeinsam']],
   'Karte und Orte': [
-    ['Grosse Karte', 'Tippe auf die kleine Karte. Du kannst zoomen, schieben und ein Ziel antippen.', 'map navigation'],
+    ['Grosse Karte', 'Tippe auf die kleine Karte. Du kannst zoomen und schieben. Aufträge, Läden und Boote haben eigene Symbole, Ziele pulsieren.', 'map navigation'],
     ['Strassensuche', 'Gib in Zürich eine Strasse mit Hausnummer oder einen Ort ein und lass dich hinführen.', 'adresse navi suchen'],
     ['Schnellreise', 'Such einen Ort auf der grossen Karte und spring direkt hin, ohne zu fahren.', 'teleport hinspringen'],
     ['Sehenswürdigkeiten', 'Jede Welt hat Orte zum Entdecken. Jeder neue Ort zählt im Mehrspieler einen Punkt.', 'orte sterne entdecken'],
@@ -118,16 +147,17 @@ export const FN = {
     ['Video senden', 'Das Spiel nimmt bis zu 30 Sekunden auf. Du schickst sie direkt per WhatsApp, Nachrichten oder Mail.', 'teilen whatsapp aufnehmen clip'],
     ['Bewegungsunschärfe', 'Aus, normal oder stark.', 'motion blur']],
   'Technik': [
-    ['Offline spielen', 'Das Spiel speichert sich auf dein Gerät und läuft danach ohne Internet.', 'flugmodus ohne internet speichern'],
+    ['Offline spielen', 'Das Spiel speichert sich auf dein Gerät und läuft danach ohne Internet. Mit «Alles herunterladen» holst du alle Welten auf einmal.', 'flugmodus ohne internet speichern'],
     ['Grafikstufen', 'Automatisch, niedrig, mittel, hoch oder ultra. Ruckelt es, nimm eine Stufe tiefer.', 'qualität ruckeln langsam leistung'],
     ['Deutsch und Englisch', 'Umschalten in den Einstellungen.', 'sprache english'],
     ['Spielstand', 'Bleibt auf deinem Gerät. In den Einstellungen kannst du ihn löschen.', 'speichern löschen'],
-    ['Codes', 'In den Einstellungen gibt es ein Feld für Geheimcodes, zum Beispiel für mehr Nitro.', 'cheats cheat geheim'],
+    ['Codes', 'In den Einstellungen gibt es ein Feld für Geheimcodes. ZEITLOS nimmt den Missionen das Zeitlimit, KAPITEL 3 öffnet das dritte Kapitel.', 'cheats cheat geheim'],
     ['Gamepad', 'Ein angeschlossener Controller funktioniert auch.', 'controller joystick']] };
 export const FAQ = [
   ['Was kostet das Spiel?', 'Nichts. Du öffnest den Link und fährst los. Ein Konto brauchst du nicht.', 'gratis preis login'],
+  ['Ist das Spiel für Kinder geeignet?', 'Vor der ersten Szene mit Waffen fragt das Spiel nach dem Alter. Unter 16 werden aus Pistolen bunte Wasserpistolen, und die Polizei spritzt nur noch. Ändern kannst du das jederzeit in den Einstellungen unter «Alter».', 'kinder alter eltern jugendschutz waffen gewalt'],
   ['Muss ich etwas aus dem App Store laden?', 'Nein. BLEIFUSS läuft im Browser. Mit «Zum Home-Bildschirm» bekommst du trotzdem ein App-Symbol.', 'installieren download'],
-  ['Wie viel Speicher braucht es?', 'Rund 290 MB, wenn alles gespeichert ist. Lade es am besten im WLAN.', 'mb gross platz'],
+  ['Wie viel Speicher braucht es?', 'Rund 375 MB, wenn alles gespeichert ist. Lade es am besten im WLAN.', 'mb gross platz'],
   ['Wie weiss ich, ob alles gespeichert ist?', 'Im Hauptmenü zeigt ein kleines Feld den Fortschritt in Prozent und MB. Bei 100 Prozent läuft das Spiel ohne Internet.', 'offline prozent'],
   ['Das Spiel startet nicht richtig oder springt zurück.', 'Schliess die App ganz, öffne sie neu und tippe auf «Weiterfahren». Hilft das nicht, stell die Grafik auf «Niedrig».', 'absturz abgestürzt lädt nicht hängt'],
   ['Wie bekomme ich die neuste Version?', 'App ganz schliessen und mit Internet neu öffnen. Das Symbol musst du nicht neu anlegen.', 'update aktualisieren neu'],

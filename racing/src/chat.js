@@ -1,6 +1,6 @@
 // Playing together: chat, shared points and who is doing what. Everything is absolute state in the presence, like the rest of net.js:
 // c = my last messages [n, text, place?], sc = my points, b = points of people who left (kept by the host), ac = what I am doing, o = the host's settings.
-import { t } from './text.js'; import { rnd } from './room.js';
+import { cc, flagEl } from './flag.js'; import { t } from './text.js'; import { rnd } from './room.js';
 const $ = (s, r = document) => r.querySelector(s), now = () => performance.now(), int = (x, m = 1e6) => Number.isFinite(x) ? Math.max(0, Math.min(m, Math.round(x))) : 0;
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, ' ').trim().slice(0, n), KEY = /^[a-z0-9]{8}$/;
 export const PTSM = [10, 7, 5, 4, 3, 2, 1, 1];
@@ -14,18 +14,18 @@ export class Chat {
   keep() { try { localStorage.b_sc = JSON.stringify({ c: this.code, s: this.sc }); } catch { } this.N.put({ sc: this.sc }); this.draw(); }
   add(p, k, id) { if (!this.N.on) return; if (id) { const o = this.aw[id] || [0, 0]; this.sc[1] += p - o[0]; this.sc[2] += k - o[1]; if (!this.aw[id]) this.sc[3]++; this.aw[id] = [p, k]; } else { this.sc[1] += p; if (k) this.sc[4]++; } this.keep(); }
   race(p, id) { this.add(PTSM[p - 1] || 0, p == 1 ? 1 : 0, id); }
-  board() { const N = this.N, L = []; L.push({ k: this.sc[0], n: this.g.save.name || t('you'), me: 1, on: 1, p: this.sc[1], w: this.sc[2], r: this.sc[3], m: this.sc[4] }); for (const o of this.B.values()) if (o.k != this.sc[0]) L.push(o); return L.sort((a, b) => b.p - a.p || b.w - a.w); }
+  board() { const N = this.N, L = []; L.push({ k: this.sc[0], n: this.g.save.name || t('you'), cc: this.g.save.cc, me: 1, on: 1, p: this.sc[1], w: this.sc[2], r: this.sc[3], m: this.sc[4] }); for (const o of this.B.values()) if (o.k != this.sc[0]) L.push(o); return L.sort((a, b) => b.p - a.p || b.w - a.w); }
   points(p) { const s = p ? p.presence.sc : this.sc; return Array.isArray(s) ? { p: int(s[1]), w: int(s[2]) } : { p: 0, w: 0 }; }
   // ---- called with every change and a few times a second
   poll() { const N = this.N; if (!N.on) return; const P = N.others(), H = N.hostP(); let ch = 0; for (const o of this.B.values()) o._on = 0;
     for (const p of P) { const q = p.presence, nm = N.pi(p).n; if (!this.P0[p.peer] && q.i) { this.P0[p.peer] = nm; this.put(nm, t('mpjoin'), null, 'sys'); } else if (q.i) this.P0[p.peer] = nm;
-      if (Array.isArray(q.sc) && KEY.test(q.sc[0])) { const k = q.sc[0], o = this.B.get(k) || { k }, j = JSON.stringify(q.sc) + nm; o._on = 1; if (o.j != j) { Object.assign(o, { j, n: nm, p: int(q.sc[1]), w: int(q.sc[2]), r: int(q.sc[3]), m: int(q.sc[4]) }); this.B.set(k, o); ch = 1; } }
+      if (Array.isArray(q.sc) && KEY.test(q.sc[0])) { const k = q.sc[0], o = this.B.get(k) || { k }, cy = N.pi(p).cc, j = JSON.stringify(q.sc) + nm + cy; o._on = 1; if (o.j != j) { Object.assign(o, { j, n: nm, cc: cy, p: int(q.sc[1]), w: int(q.sc[2]), r: int(q.sc[3]), m: int(q.sc[4]) }); this.B.set(k, o); ch = 1; } }
       if (Array.isArray(q.c) && q.c !== this.last[p.peer]) { this.last[p.peer] = q.c; let s = this.seen[p.peer] || 0; for (const m of q.c.slice(-6)) if (Array.isArray(m) && Number.isInteger(m[0]) && m[0] > s) { s = m[0]; const x = clean(m[1], 120); if (x) this.put(nm, x, Array.isArray(m[2]) && /^c_[a-z]{3,8}$/.test(m[2][0]) && Number.isFinite(m[2][1]) && Number.isFinite(m[2][2]) ? m[2].slice(0, 3) : null); } this.seen[p.peer] = s; }
       if (Array.isArray(q.ac) && q.ac !== this.act[p.peer]?.raw) { const o = this.act[p.peer]; this.act[p.peer] = { raw: q.ac, k: q.ac[0], n: q.ac[1], at: o && o.n == q.ac[1] ? o.at : now() }; ch = 1; } }
     for (const id in this.P0) if (this.P0[id] && !P.some(p => p.peer == id)) { this.put(this.P0[id], t('mpleft'), null, 'sys'); this.P0[id] = 0; }
     for (const o of this.B.values()) if (o.on != o._on) { o.on = o._on; ch = 1; }
-    if (H && Array.isArray(H.presence.b) && H.presence.b !== this.hb) { this.hb = H.presence.b; for (const r of this.hb.slice(0, 16)) if (Array.isArray(r) && KEY.test(r[0])) { if (r[0] == this.sc[0]) { if (int(r[2]) > this.sc[1]) { this.sc = [r[0], int(r[2]), int(r[3]), int(r[4]), int(r[5])]; this.keep(); } } else if (!this.B.has(r[0])) { this.B.set(r[0], { k: r[0], n: clean(r[1], 14) || '?', p: int(r[2]), w: int(r[3]), r: int(r[4]), m: int(r[5]), on: 0 }); ch = 1; } } }
-    if (N.isHost) { const b = [...this.B.values()].filter(o => !o.on).slice(-16).map(o => [o.k, o.n, o.p, o.w, o.r, o.m]), j = JSON.stringify(b); if (j != this.bj) { this.bj = j; N.put({ b }); } }
+    if (H && Array.isArray(H.presence.b) && H.presence.b !== this.hb) { this.hb = H.presence.b; for (const r of this.hb.slice(0, 16)) if (Array.isArray(r) && KEY.test(r[0])) { if (r[0] == this.sc[0]) { if (int(r[2]) > this.sc[1]) { this.sc = [r[0], int(r[2]), int(r[3]), int(r[4]), int(r[5])]; this.keep(); } } else if (!this.B.has(r[0])) { this.B.set(r[0], { k: r[0], n: clean(r[1], 14) || '?', p: int(r[2]), w: int(r[3]), r: int(r[4]), m: int(r[5]), cc: cc(r[6]), on: 0 }); ch = 1; } } }
+    if (N.isHost) { const b = [...this.B.values()].filter(o => !o.on).slice(-16).map(o => [o.k, o.n, o.p, o.w, o.r, o.m, o.cc || '']), j = JSON.stringify(b); if (j != this.bj) { this.bj = j; N.put({ b }); } }
     const a = this.states(); if (a != this.aj) { this.aj = a; ch = 1; } if (ch) { this.draw(); N.ui(); } }
   states() { return Object.entries(this.act).map(([k, a]) => k + (now() - a.at < 4000 ? a.k : '')).join(); }
   doing(peer) { const a = this.act[peer]; return a && now() - a.at < 4000 ? { set: 'a_set', car: 'a_car', ch: 'a_ch' }[a.k] : null; }
@@ -49,5 +49,5 @@ export class Chat {
   open(v) { const e = $('#chat'); this.on = !!v; if (!e) return; e.classList.toggle('on', this.on); if (this.on) { this.un = 0; this.clearB(); this.draw(1); if (!this.g.in.touch) $('input', e).focus(); } else $('input', e).blur(); this.badge(); }
   badge() { for (const b of document.querySelectorAll('.cbt')) b.dataset.n = this.un || ''; }
   draw(end) { this.badge(); const e = $('#chat'); if (!e || !this.on) return; const c = $('.cs', e), L = $('.cl', e); c.replaceChildren(this.tab()); if (end) { L.replaceChildren(...this.log.map(m => this.row(m))); if (!this.log.length) L.textContent = t('c_none'); L.scrollTop = 1e6; } }
-  tab() { const T = document.createElement('table'); T.className = 'sct'; const h = T.insertRow(); for (const x of [t('c_score'), t('c_pts'), t('c_wins'), t('c_miss')]) { const c = document.createElement('th'); c.textContent = x; h.append(c); } this.board().forEach((o, i) => { const r = T.insertRow(); r.className = (o.me ? 'me ' : '') + (o.on ? '' : 'off'); [`${i + 1}. ${o.n}`, o.p, o.w, o.m].forEach(v => { r.insertCell().textContent = v; }); }); const p = document.createElement('caption'); p.textContent = t('c_how'); T.append(p); return T; }
+  tab() { const T = document.createElement('table'); T.className = 'sct'; const h = T.insertRow(); for (const x of [t('c_score'), t('c_pts'), t('c_wins'), t('c_miss')]) { const c = document.createElement('th'); c.textContent = x; h.append(c); } this.board().forEach((o, i) => { const r = T.insertRow(); r.className = (o.me ? 'me ' : '') + (o.on ? '' : 'off'); [`${i + 1}. ${o.n}`, o.p, o.w, o.m].forEach(v => { r.insertCell().textContent = v; }); { const f = flagEl(o.cc); if (f) r.cells[0].append(' ', f); } }); const p = document.createElement('caption'); p.textContent = t('c_how'); T.append(p); return T; }
 }
