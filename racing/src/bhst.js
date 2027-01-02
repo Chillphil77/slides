@@ -1,0 +1,8 @@
+// Bahnhofstrasse in Zurich: buildings everybody knows, set again from scratch on their surveyed footprints (names invented).
+import { euCut, euBuild } from './europa.js';
+const KH = [[-402.7, -260.5], [-349.9, -266.6], [-345, -273.2], [-360.8, -345.4], [-389.2, -343.4], [-389.1, -341.9], [-395.2, -340.9], [-417.5, -330.1], [-432.9, -317.4], [-450.6, -293.1], [-448.5, -291.6], [-449.6, -286.5], [-447.6, -283.2], [-422.7, -264.9], [-413, -260.9]];
+const KF = [[-248.3, 217], [-264.1, 221.3], [-256, 250.2], [-243, 247.3]];
+const inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if ((b > z) != (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+const dist = (P, x, z) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const [a, b] = P[i], [c, d] = P[(i + 1) % P.length], u = c - a, v = d - b, k = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v))); m = Math.min(m, Math.hypot(x - a - u * k, z - b - v * k)); } return m; };
+const LOTS = [KH, KF], at = (x, z) => { for (let i = 0; i < 2; i++) if (inP(LOTS[i], x, z) || dist(LOTS[i], x, z) < .9) return i; return -1; };
+export function bhCut(parts) { const C = {}; const L = euCut(parts, (x, z, ty, Y) => { const q = at(x, z); if (q >= 0) { const k = q + '/' + ty; const c = C[k] ||= [0, 1e9, -1e9]; c[0]++; c[1] = Math.min(c[1], ...Y); c[2] = Math.max(c[2], ...Y); } return q; }, q => 'JS'[q], [-455, -350, -238, 255]); console.log('BHC', JSON.stringify(C), JSON.stringify(L.map(w => [w.q, +w.x.toFixed(1), +w.z.toFixed(1), +w.y.toFixed(1), +w.nx.toFixed(2), +w.nz.toFixed(2), +w.l.toFixed(1), +w.h.toFixed(1)]))); return L; }
