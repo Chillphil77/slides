@@ -1,0 +1,31 @@
+// Date and time come from the device. The weather report is made up by the game: same place and same day = same forecast, and it is what you then get on the road.
+import { lang } from './text.js';
+const L = a => a[lang()], rnd = (a, b) => { let h = 2166136261; for (const c of a + '|' + b) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ h >>> 15, 2246822507); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
+// warmest month mean, coldest month mean, hottest month (0-11), day swing, share of wet days in summer / winter
+const CL = { c_zurich: [25, 3, 6.5, 9, .36, .34], c_paris: [26, 7, 6.6, 9, .25, .32], c_rome: [32, 12, 6.8, 11, .08, .28], c_nyc: [30, 4, 6.6, 8, .32, .30], c_tokyo: [31, 10, 7.2, 7, .38, .16], c_thai: [34, 31, 3.2, 8, .62, .12], c_safrica: [28, 18, 1, 9, .10, .36], c_neo: [29, 12, 7, 8, .45, .40], c_arena: [39, 24, 6.5, 14, .03, .08], c_miami: [32, 24, 7, 6, .48, .14], monaco: [28, 13, 7, 6, .10, .22], furka: [13, -6, 6.6, 8, .45, .50], bigsur: [22, 15, 8.5, 9, .04, .34] };
+CL.nyc = CL.c_nyc; CL.tokyo = CL.c_tokyo;
+const WD = { sun: ['Sonnig', 'Sunny'], part: ['Leicht bewölkt', 'Partly cloudy'], cloud: ['Bewölkt', 'Cloudy'], rain: ['Regen', 'Rain'], storm: ['Gewitter', 'Thunderstorms'], snow: ['Schneeschauer', 'Snow showers'], night: ['Klar', 'Clear'] };
+export const word = k => L(WD[k]), day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+// forecast for one day
+export function cast(w, d = new Date()) {
+  const c = CL[w] || CL.c_zurich, k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), m = d.getMonth() + d.getDate() / 31, s = .5 + .5 * Math.cos((m - c[2]) / 6 * Math.PI), wet = w == 'c_thai' ? (m > 4 && m < 10.3 ? .62 : .16) : c[5] + (c[4] - c[5]) * s, r = rnd(w, k), q = rnd(w, 'q' + k), /* the trees are always green here, so the winter stays mild */ base = c[0] - (c[0] - c[1]) * (1 - s) * (w == 'furka' ? 1 : .45) + (q - .5) * 7, hit = r < wet;
+  let type = hit ? rnd(w, 's' + k) < .25 * s + .05 || w == 'c_thai' && q < .5 ? 'storm' : 'rain' : r < wet + (1 - wet) * .22 ? 'cloud' : r < wet + (1 - wet) * .55 ? 'part' : 'sun'; const hi = Math.round(base - (hit ? 3 : type == 'sun' ? -1 : 0)), lo = Math.round(hi - c[3] * (hit ? .6 : 1)); if (w == 'furka') type = 'snow';
+  return { type, hi, lo, wet: hit || type == 'snow' ? 60 + Math.round(q * 7) * 5 : type == 'cloud' ? 20 + Math.round(q * 4) * 5 : Math.round(q * 2) * 5, wind: Math.round(5 + q * 16 + (type == 'storm' ? 22 : hit ? 8 : 0)), d };
+}
+// the next days, today first
+export const days = (w, n = 4) => { const a = day0(new Date()); return Array.from({ length: n }, (_, i) => { const d = new Date(a); d.setDate(d.getDate() + i); return cast(w, d); }); };
+// temperature now, by the light the player has chosen
+export const temp = (c, tod) => Math.round(c.lo + (c.hi - c.lo) * ({ morning: .25, noon: .92, golden: .8, dusk: .55, night: .15, rain: .3 }[tod] ?? .7));
+// what the sky shows when you start: the rain of the day comes later, as in the forecast
+export const sky = (c, tod) => tod == 'rain' ? 'rain' : c.type == 'sun' && (tod == 'night' || tod == 'dusk') ? 'night' : c.type;
+// cloud cover factor and seconds until the first rain
+export const plan = (w, on) => { const c = cast(w); return { c, k: !on ? .55 : { sun: .5, part: 1, cloud: 1.7, rain: 1.5, storm: 1.6, snow: 1.2 }[c.type], first: on && (c.type == 'rain' || c.type == 'storm') ? 35 + rnd(w, 'f' + c.d.getDate()) * 70 : 1e9 }; };
+const fm = (d, o) => d.toLocaleDateString(lang() ? 'en-GB' : 'de-CH', o);
+export const today = (d = new Date()) => fm(d, { weekday: 'long', day: 'numeric', month: 'long' }), short = (d = new Date()) => fm(d, { weekday: 'short', day: 'numeric', month: 'short' }), hour = (d = new Date()) => d.toLocaleTimeString(lang() ? 'en-GB' : 'de-CH', { hour: '2-digit', minute: '2-digit' });
+const CLD = (x, y, s, c) => `<path class="wc" fill="${c}" transform="translate(${x} ${y}) scale(${s})" d="M9 20a6.500 6.500 0 0 1 .4-13A8.500 8.500 0 0 1 25.600 9.200 5.500 5.500 0 0 1 26.500 20Z"/>`, SUN = (x, y, r) => `<g class="ws"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffc53a"/><g stroke="#ffc53a" stroke-width="2" stroke-linecap="round">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return `<path d="M${(x + c * (r + 3)).toFixed(1)} ${(y + s * (r + 3)).toFixed(1)}L${(x + c * (r + 5.6)).toFixed(1)} ${(y + s * (r + 5.6)).toFixed(1)}"/>`; }).join('')}</g></g>`;
+const drop = (x, i, c = '#6db8ff') => `<path class="wd" style="animation-delay:${i * -.27}s" stroke="${c}" stroke-width="2" stroke-linecap="round" d="M${x} 23l-1.800 5"/>`;
+export const icon = k => `<svg class="wxi" viewBox="0 0 36 36" aria-hidden="true">${k == 'sun' ? SUN(18, 18, 7.5) : k == 'night' ? '<path fill="#f3e7c4" d="M22.500 5.500A13 13 0 1 0 30.500 22 10.500 10.500 0 0 1 22.500 5.500Z"/><path fill="#fff" d="M28 8l.9 2.100L31 11l-2.100.9L28 14l-.9-2.100L25 11l2.100-.9Z"/>' : k == 'part' ? SUN(13, 13, 5.5) + CLD(6, 8, 1, '#e9edf2') : k == 'cloud' ? CLD(8, 2, .85, '#9aa4b1') + CLD(0, 8, 1, '#e3e8ee') : k == 'snow' ? CLD(1, 1, 1.05, '#dfe6ee') + [9, 17, 25].map((x, i) => `<circle class="wd" style="animation-delay:${i * -.4}s" cx="${x}" cy="27" r="1.700" fill="#fff"/>`).join('') : CLD(1, 1, 1.05, k == 'storm' ? '#8f9aa8' : '#c3ccd6') + (k == 'storm' ? '<path class="wb" fill="#ffc53a" d="M19 20l-6 8h4l-1.500 6 7-9h-4.200l2.200-5z"/>' + drop(10, 0) + drop(28, 1) : drop(11, 0) + drop(18, 1) + drop(25, 2))}</svg>`;
+// one line: icon, temperature, word
+export const line = (w, tod) => { const c = cast(w), k = sky(c, tod); return `<span class="wxl">${icon(k)}<b class="num">${temp(c, tod)}°</b><span>${word(k)}</span></span>`; };
+// the report: today large, the next days small
+export const report = (w, tod, name) => { const D = days(w), c = D[0], k = sky(c, tod); return `<div class="wxr"><div class="wxt">${icon(k)}<div><b class="num">${temp(c, tod)}°</b><span>${word(k)}</span></div><div class="wxp"><b>${name}</b><span>${short()}, ${hour()}</span><span class="num">${L(['Regen', 'Rain'])} ${c.wet}%</span></div></div>${D.slice(1).map(d => `<div class="wxd"><em>${fm(d.d, { weekday: 'short' })}</em>${icon(d.type)}<b class="num">${d.hi}°</b><i class="num">${d.lo}°</i></div>`).join('')}</div>`; };
