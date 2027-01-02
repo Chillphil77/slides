@@ -457,3 +457,5 @@ body:has(#pm.on) #ctl,body:has(#pm.on) #hud,body:has(#pm.on) #rdp{opacity:0;visi
 @media (max-width:1000px) and (orientation:landscape){#job,.navon #job{width:min(322px,calc(100vw - 2*var(--mw) - 262px));left:calc(50% + 21px)}.jobon .tc{max-width:calc(50vw - var(--sl) - var(--mw) - 158px)}.jobon .tc #ht{font-size:15px;white-space:normal;line-height:1.1}}
 @media (orientation:portrait){#job,.navon #job{top:calc(var(--st) + 232px)}.citym #hud .tc{left:auto!important;right:var(--sr);top:calc(var(--st) + 112px)!important;text-align:right;max-width:56vw!important}.citym #hud .tr{top:calc(var(--st) + 166px)!important;max-width:34vw;text-align:right}#job header{flex-wrap:wrap;row-gap:1px}#job header b{overflow:visible}}
 #ui:has(#job.on) #hg{display:none}
+
+@media (max-width:1000px) and (orientation:landscape){.tch .jobon #hud .tc b{font-size:15px;white-space:normal;overflow-wrap:anywhere;line-height:1.1}}
