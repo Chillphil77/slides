@@ -19,7 +19,7 @@ export const STK_P = `uniform sampler2D uSt; flat varying vec4 vSt; varying vec3
       vec2 e=min(uv,1.-uv); tc*=mix(.62,1.,smoothstep(0.,.07,min(e.x*asp,e.y)+.02));
       c=mix(c,vec3(.56,.54,.48)*(.7+.5*skn(p*17.)),ta*(1.-rip)*gl*.8); c=mix(c,tc*.86,ta*rip); stK=max(stK,ta*max(rip,gl*.6)); }
     return c; }`;
-export const stickD = W => ({ zurich: '.24', nyc: '.62', rome: '.55', paris: '.52', tokyo: '.42', neo: '.6' }[W.id] || '.44');
+export const stickD = W => ({ zurich: '.24', nyc: '.62', miami: '.50', rome: '.55', paris: '.52', tokyo: '.42', neo: '.6' }[W.id] || '.44');
 // where stickers may sit on each kind of prop
 const AT = { 0: [0, .9, 2.1, .062], 1: [0, .8, 2.1, .062], 2: [.8, .68, .86, -.075], 3: [0, .2, .55, .06], 4: [0, .35, .8, .085], 5: [.2, .9, 1.35, -.07], 7: [.4, .3, 1.5, -.09], 10: [0, .35, .8, .055], 11: [0, .9, 2.3, .10], 13: [0, .9, 2.2, .045], 22: [0, .9, 2.0, .045], 58: [.7, .6, .8, -.07], 59: [0, .5, 1.3, .09], 61: [-1, .25, .95, .05], 63: [-.98, .2, .68, .06] };
 export function stickAt(k, t, zh) { for (const g of [k.hi, k.lo, k.isBufferGeometry && k]) { if (!g || g.attributes.aSt) continue; let a = AT[t]; if (zh && t >= 70) { g.computeBoundingBox(); const y = g.boundingBox.max.y; a = [-10 - Math.min(.3, g.boundingBox.max.x), y - .5, y - .18, -.075]; } if (a) g.setAttribute('aSt', new T.InstancedBufferAttribute(new Float32Array(a), 4, false, 1 << 20)); } }

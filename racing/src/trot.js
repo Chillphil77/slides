@@ -1,7 +1,7 @@
 // Electric kick scooters for hire: lime green, no name on them. They stand about in the cities in small groups, one or two have been
 // knocked over, and on foot any of them can be taken for a ride.
 import * as T from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { patch, WP, NOISE } from './world.js'; import { LITPARS } from './car.js'; import { paint, bx } from './city.js';
-export const TROT = 66, CITY = { zurich: 1.15, paris: 1, rome: 1, nyc: .7, tokyo: .6 };
+export const TROT = 66, CITY = { zurich: 1.15, paris: 1, rome: 1, nyc: .7, miami: 1.1, tokyo: .6 };
 const LIME = '#86d60a', DEEP = '#4f8c06', INK = '#121315', GREY = '#3a3d40', ALU = '#a4a9ad', WH = '#e9ebe6';
 const V = (x, y, z) => new T.Vector3(x, y, z), UP = V(0, 1, 0), G = a => mergeGeometries(a);
 const tube = (a, b, r, c, n = 10, R = r, em = 0) => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), g = new T.CylinderGeometry(R, r, L, n, 1); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.normalize())); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return paint(g, c, em); };

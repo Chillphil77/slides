@@ -6,7 +6,7 @@ export const norm = s => String(s).toLowerCase().replace(/ä/g, 'a').replace(/ö
 const NR = /^(.*?[^\d\s])[\s,]+(\d+)\s*([a-z]?)$/i;
 // letters to change until the start of b reads like a (small typing mistakes)
 const off = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] != b[j - 1])); p = q; } return Math.min(...p); };
-const TOWN = /(^| )(zurich|zh|new york|nyc|manhattan|tokio|tokyo|paris|roma?|rome|kapstadt|cape town|schweiz|usa|japan)(?= |$)/g; // people type the city as well
+const TOWN = /(^| )(zurich|zh|new york|nyc|manhattan|miami|south beach|florida|tokio|tokyo|paris|roma?|rome|kapstadt|cape town|schweiz|usa|japan)(?= |$)/g; // people type the city as well
 const rank = (q, n) => { if (n == q) return 0; if (n.startsWith(q)) return 1 + n.length * .004; if (n.includes(' ' + q)) return 2 + n.length * .004; if (q.length > 2 && n.includes(q)) return 3 + n.length * .004; const W = q.split(' '), N = n.split(' '); if (W.length > 1 && W.every(w => N.some(x => x.startsWith(w)))) return 3.5; if (q.length > 4) { const d = off(q, n.slice(0, q.length + 2)); if (d <= (q.length > 8 ? 2 : 1)) return 4 + d; } return 9; };
 
 export class Search {

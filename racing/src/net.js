@@ -3,7 +3,7 @@
 // The host picks the race and drives the AI cars; every player simulates only the own car and sees the others by dead reckoning.
 import * as T from 'three'; import { CARS, tune, Driver } from './sim.js'; import { PAINT, Car } from './car.js'; import { loadCar, freeCar } from './car.js'; import { t } from './text.js'; import { Lobby, rnd } from './room.js'; import { own } from './web.js'; import { Chat } from './chat.js'; import { cc, flagEl } from './flag.js';
 const cl = (x, a, b) => x < a ? a : x > b ? b : x, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), num = (x, d = 0) => Number.isFinite(x) ? x : d, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, now = () => performance.now();
-export const MAX = 8; const LAT = 60, hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, W = ['monaco', 'nyc', 'tokyo', 'furka', 'bigsur', 'c_zurich', 'c_nyc', 'c_tokyo', 'c_thai', 'c_neo', 'c_arena', 'c_paris', 'c_rome', 'c_safrica'], TD = ['morning', 'noon', 'golden', 'dusk', 'night', 'rain'];
+export const MAX = 8; const LAT = 60, hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, W = ['monaco', 'nyc', 'tokyo', 'furka', 'bigsur', 'c_zurich', 'c_nyc', 'c_tokyo', 'c_thai', 'c_neo', 'c_arena', 'c_paris', 'c_rome', 'c_safrica', 'c_miami'], TD = ['morning', 'noon', 'golden', 'dusk', 'night', 'rain'];
 const clean = (s, n = 14) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, n) || '?';
 export class Net {
   constructor(g) { this.g = g; this.lobby = null; this.rm = null; this.st = 'wait'; this.id = 0; this.goT = 0; this.sf = {}; this.off = {}; this.hn = 0; this.chat = new Chat(this); this.init(); setInterval(() => this.poll(), 200); }

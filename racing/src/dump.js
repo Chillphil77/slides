@@ -4,7 +4,7 @@ const G = a => mergeGeometries(a.map(g => g.index ? g.toNonIndexed() : g)), V = 
 const tube = (a, b, r, c, n = 8, em = 0) => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), g = new T.CylinderGeometry(r, r, d.length(), n, 1); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.normalize())); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return paint(g, c, em); };
 // a box that is narrower at the bottom; k = width and depth of the bottom relative to the top
 const taper = (w, h, d, kx, kz, x, y, z, c, em, sx = 1) => { const g = new T.BoxGeometry(w, h, d, sx, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) { p.setX(i, p.getX(i) * kx); p.setZ(i, p.getZ(i) * kz); } g.computeVertexNormals(); return paint(g.translate(x, y, z), c, em); };
-const COL = { zurich: [[.05, .09, .055], [.06, .065, .07], [.06, .065, .07], [.02, .07, .16]], nyc: [[.03, .10, .06], [.03, .05, .12], [.13, .05, .03]], paris: [[.03, .12, .05], [.03, .12, .05], [.30, .24, .03]], rome: [[.04, .11, .05], [.10, .10, .09], [.03, .09, .22]], tokyo: [[.02, .09, .24], [.05, .11, .08]] };
+const COL = { zurich: [[.05, .09, .055], [.06, .065, .07], [.06, .065, .07], [.02, .07, .16]], nyc: [[.03, .10, .06], [.03, .05, .12], [.13, .05, .03]], miami: [[.03, .10, .06], [.03, .09, .22]], paris: [[.03, .12, .05], [.03, .12, .05], [.30, .24, .03]], rome: [[.04, .11, .05], [.10, .10, .09], [.03, .09, .22]], tokyo: [[.02, .09, .24], [.05, .11, .08]] };
 export const dumpCol = (id, R) => { const a = COL[id] || [[.03, .10, .05], [.05, .05, .055]]; return a[R() * a.length | 0]; };
 const wheeled = q => { const o = [taper(1.26, .80, .92, .86, .80, 0, .66, 0, W, TN, 1)], n = q ? 1 : 0;
   // rim, ribs and the trunnions the lorry grabs

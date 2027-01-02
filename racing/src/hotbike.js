@@ -1,7 +1,7 @@
 // Fast motorbikes that stand in the streets, the same machines as in the garage: whoever is on foot can take one and get away.
 // Only the nearest one is loaded, so that they cost nothing elsewhere.
 import { Car, loadCar, freeCar } from './car.js'; import { CARS, tune } from './sim.js'; import { t } from './text.js';
-const hyp = Math.hypot, NEAR = 105, FAR = 190, IDS = { thai: ['m8', 'm3', 'm2'], safrica: ['m8', 'm4', 'm7'], rome: ['m9', 'm1', 'm4'], paris: ['m9', 'm3', 'm4'], neo: ['m5', 'm3'], nyc: ['m7', 'm4', 'm6'], tokyo: ['m2', 'm3', 'm5'] };
+const hyp = Math.hypot, NEAR = 105, FAR = 190, IDS = { thai: ['m8', 'm3', 'm2'], safrica: ['m8', 'm4', 'm7'], rome: ['m9', 'm1', 'm4'], paris: ['m9', 'm3', 'm4'], neo: ['m5', 'm3'], miami: ['m7', 'm2', 'm4'], nyc: ['m7', 'm4', 'm6'], tokyo: ['m2', 'm3', 'm5'] };
 const rnd = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 export class Hot {
   constructor(g) { this.g = g; const W = this.W = g.world, tf = this.tf = W.traffic, P = [], sp = g.me.v, A = (W.parked || []).filter(p => !p.body && p.k != 'moto' || p.k == 'moto').slice(), ids = IDS[W.id] || ['m4', 'm1', 'm3']; this.D = {}; A.sort((a, b) => hyp(a[0] - sp.x, a[2] - sp.z) - hyp(b[0] - sp.x, b[2] - sp.z));

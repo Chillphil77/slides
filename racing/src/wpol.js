@@ -6,6 +6,7 @@ const hyp = Math.hypot, cl = (x, a, b) => x < a ? a : x > b ? b : x, wrap = a =>
 const C = 6, L = 7.7, WD = 2.66, UP = .10;
 // tube, stripe, second stripe, hull, letters, big word, small word, number, speed limit
 const LIV = {
+  ny: ['#15171b', '#f2f3f4', '#2f8f9a', '#eceeef', '#d4d9dc', 'POLICE', 'MARINE PATROL', 'MP 7', 40],
   zh: ['#16264a', '#e8561c', '#f4f5f6', '#eef0f1', '#d4d9dc', 'POLIZEI', 'WASSERSCHUTZPOLIZEI', 'WP 4', 30], fr: ['#15264f', '#f2f3f4', '#c8202c', '#eceeef', '#d4d9dc', 'POLICE', 'BRIGADE FLUVIALE', 'BF 12', 30], it: ['#4d9fd0', '#f4f6f7', '#16315f', '#eef1f2', '#d4d9dc', 'POLIZIA', 'NUCLEO FLUVIALE', 'PS 1127', 30],
   th: ['#3a3f45', '#a51d2c', '#d9b13a', '#e7e7e2', '#d4d9dc', 'ตำรวจน้ำ', 'MARINE POLICE', '191', 25], za: ['#1746a2', '#f2b51d', '#f2f3f3', '#eef0ef', '#d4d9dc', 'POLICE', 'WATER WING', '10111', 40] };
 // both sides of the tube as one strip each: 8 m long, .9 m high; the front is on the left for the port side, on the right for starboard

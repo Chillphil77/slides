@@ -37,6 +37,7 @@ const GUN = {
   tokyo: { gunb: ["警察だ！手を上げろ！バイクから降りろ！ (Polizei! Hände hoch! Absteigen, sofort!)", "警察だ！手を上げろ！バイクから降りろ！ (Police! Hands up! Get off the bike, now!)"], gunf: ["警察だ！手を上げろ！動くな！ (Polizei! Hände hoch! Keine Bewegung!)", "警察だ！手を上げろ！動くな！ (Police! Hands up! Don’t move!)"] },
   thai: { gunb: ["ตำรวจ! ยกมือขึ้น! ลงจากมอเตอร์ไซค์เดี๋ยวนี้! (Polizei! Hände hoch! Absteigen, sofort!)", "ตำรวจ! ยกมือขึ้น! ลงจากมอเตอร์ไซค์เดี๋ยวนี้! (Police! Hands up! Get off the bike, now!)"], gunf: ["ตำรวจ! ยกมือขึ้น! อย่าขยับ! (Polizei! Hände hoch! Keine Bewegung!)", "ตำรวจ! ยกมือขึ้น! อย่าขยับ! (Police! Hands up! Don’t move!)"] } }; for (const k in GUN) Object.assign(NAT[k], GUN[k]);
 export const ride = g => g.foot?.on ? 'f' : bike(g.me) ? 'b' : g.me.loan?.k == 'boat' ? 'f' : '';
+NAT.miami = { ...NAT.nyc };
 // what the driver answers
 const SAY = { sorry: ME, out: ['Okay, okay! Nicht schiessen! Ich steige ja aus!', 'Okay, okay! Don’t shoot! I’m getting out!'], dead: ['Mir geht’s gut, danke. Aber das Auto ist komplett hinüber.', 'I’m fine, thanks. But the car is completely wrecked.'], ram: ['Tut mir leid. Ich hab das andere Auto zu spät gesehen.', 'I’m sorry. I saw the other car too late.'], give: ['Ist ja gut. Ich geb auf.', 'Alright, alright. I give up.'] };
 const KOUT = ['Okay, okay! Nicht spritzen! Ich steige ja aus!', 'Okay, okay! Don’t squirt! I’m getting out!'];
