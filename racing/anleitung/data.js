@@ -99,7 +99,7 @@ export const FN = {
     ['Polizeiauto stehlen', 'Steig in einen Streifenwagen, schalte Blaulicht und Sirene ein und fahr los. Auch das Cockpit ist das der Polizei.', 'blaulicht sirene klauen streifenwagen'],
     ['Blitzer', 'In den Städten stehen Radarfallen. Wer zu schnell ist, bekommt ein Beweisfoto.', 'radar foto geblitzt'],
     ['Polizeifoto', 'Bei groben Vergehen blitzt es auf der Wache: einmal von vorn, einmal von der Seite.', 'mugshot foto verhaftet gefängnis'],
-    ['Kindermodus', 'Vor der ersten Szene mit Waffen fragt das Spiel nach dem Alter. Unter 16 halten alle bunte Wasserpistolen und Soaker in der Hand, und es spritzt.', 'kinder alter wasserpistole soaker jugendschutz waffen eltern'],
+    ['Kindermodus', 'Beim Start gibst du Name und Alter ein. Unter 16 halten alle bunte Wasserpistolen und Soaker in der Hand, und es spritzt.', 'kinder alter wasserpistole soaker jugendschutz waffen eltern'],
     ['Wasserpolizei', 'Auf Flüssen und Seen gilt auch ein Tempolimit. Wer zu schnell fährt, bekommt Besuch vom Patrouillenboot. Anhalten und zahlen oder abhauen: Ausser Sichtweite haben sie dich verloren.', 'boot polizei patrouille see fluss blaulicht flucht verfolgung'],
     ['Polizei ausschalten', 'In den Einstellungen unter «Polizei».', 'aus keine polizei']],
   'Missionen': [
@@ -155,7 +155,7 @@ export const FN = {
     ['Gamepad', 'Ein angeschlossener Controller funktioniert auch.', 'controller joystick']] };
 export const FAQ = [
   ['Was kostet das Spiel?', 'Nichts. Du öffnest den Link und fährst los. Ein Konto brauchst du nicht.', 'gratis preis login'],
-  ['Ist das Spiel für Kinder geeignet?', 'Vor der ersten Szene mit Waffen fragt das Spiel nach dem Alter. Unter 16 werden aus Pistolen bunte Wasserpistolen, und die Polizei spritzt nur noch. Ändern kannst du das jederzeit in den Einstellungen unter «Alter».', 'kinder alter eltern jugendschutz waffen gewalt'],
+  ['Ist das Spiel für Kinder geeignet?', 'Beim Start gibst du Name und Alter ein. Unter 16 werden aus Pistolen bunte Wasserpistolen, und die Polizei spritzt nur noch. Ändern kannst du das jederzeit in den Einstellungen unter «Alter».', 'kinder alter eltern jugendschutz waffen gewalt'],
   ['Muss ich etwas aus dem App Store laden?', 'Nein. BLEIFUSS läuft im Browser. Mit «Zum Home-Bildschirm» bekommst du trotzdem ein App-Symbol.', 'installieren download'],
   ['Wie viel Speicher braucht es?', 'Rund 375 MB, wenn alles gespeichert ist. Lade es am besten im WLAN.', 'mb gross platz'],
   ['Wie weiss ich, ob alles gespeichert ist?', 'Im Hauptmenü zeigt ein kleines Feld den Fortschritt in Prozent und MB. Bei 100 Prozent läuft das Spiel ohne Internet.', 'offline prozent'],

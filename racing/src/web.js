@@ -1,6 +1,6 @@
 // Only on the game's own address: counts who plays, and keeps the whole game on the device for playing offline.
 import { t } from './text.js'; import { tname } from './career.js';
-const OPTS = ['hero', 'steer', 'agas', 'manual', 'assist', 'tip', 'diff', 'mblur', 'nav', 'police', 'gfx', 'lang', 'age', 'offline'];
+const OPTS = ['hero', 'steer', 'agas', 'manual', 'assist', 'tip', 'diff', 'mblur', 'nav', 'police', 'gfx', 'lang', 'offline'];
 export const own = () => /(^|\.)philippjeker\.com$|\.vercel\.app$/.test(location.hostname) || location.hostname == 'localhost' && /own/.test(location.search + location.hash);
 const dev = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || /Mac/.test(u) && navigator.maxTouchPoints > 1 ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : 'PC'; };
 export function web(g) { if (!own()) return; const S = g.save; if (!/^[a-z0-9]{16,24}$/.test(S.pid || '')) { const a = crypto.getRandomValues(new Uint8Array(20)); S.pid = [...a].map(v => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join(''); g.persist(); }
