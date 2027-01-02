@@ -1,0 +1,47 @@
+// What happens on the way: a rival after the same job, a black car on the tail, a bonus for the fast, an address that changes. Also the driving of everybody who hunts the player.
+import { t, lang } from './text.js';
+const cl = (x, a, b) => x < a ? a : x > b ? b : x, hyp = Math.hypot, two = n => String(n).padStart(2, '0'), mmss = s => `${s / 60 | 0}:${two(Math.max(0, Math.ceil(s)) % 60)}`, f = (k, o = {}) => t(k).replace(/\{(\w)\}/g, (m, q) => o[q] ?? '');
+/* an even row of points along a way */
+const even = (P, d = 6) => { const R = []; for (let i = 1; i < P.length; i++) { const [x0, z0] = P[i - 1], [x1, z1] = P[i], l = hyp(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / d)); for (let k = 1; k <= n; k++) R.push([x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n]); } return R; };
+// a black car that follows the player through the streets, by the shortest way, and straight at them once they are in sight
+export function hunter(ph, v, o = {}) { const b = ph.flight(v), J = ph.J; if (!b) return null; const R = b.fl; b.col = o.col || [.008, .008, .010]; R.P = []; R.i = 0; R.rt = 0; R.near = 0;
+  R.go = (b, dt) => { const g = ph.g, v = g.at, D = R.D = hyp(v.x - b.x, v.z - b.z); R.me = v; R.rt -= dt; if (R.rt > 0 && R.P.length - R.i > 2) return; const see = D < 55 && ph.W.track.ray({ x: b.x, z: b.z }, { x: v.x, z: v.z }, .5) >= 1; if (see) { const k = R.soft ? 0 : Math.min(1.1, D / 30), x = v.x + (v.vx || 0) * k, z = v.z + (v.vz || 0) * k, l = hyp(x - b.x, z - b.z) || 1; R.P = even([[b.x, b.z], [x, z], [x + (x - b.x) / l * 14, z + (z - b.z) / l * 14]], 4); R.rt = .35; } else { const w = J.route(b.x, b.z, v.x, v.z); R.P = w ? even([[b.x, b.z], ...w.P.slice(1)]) : even([[b.x, b.z], [v.x, v.z]]); R.rt = 1.5; } R.i = 0; if (!R.P.length) R.P = [[b.x + Math.sin(b.h) * 9, b.z + Math.cos(b.h) * 9]]; };
+  R.vt = D => { const s = R.me?.speed || 0; return D > 90 ? 31 : D > 45 ? 27 : cl(s * 1.04 + (D - (R.soft ? 9 : 4)) * .5, R.soft ? 0 : 7, 33); }; R.go(b, 0); return b; }
+// somebody with an aim of their own, arriving at a planned moment
+export function rival(ph, v, q, T) { const b = ph.flight(v), J = ph.J; if (!b) return null; const R = b.fl, w = J.route(b.x, b.z, q.x, q.z); if (!w) { b.ctl = null; ph.tf.cars = ph.tf.cars.filter(c => c != b); return null; } b.col = [.50, .012, .010]; R.P = even([[b.x, b.z], ...w.P.slice(1)]); R.i = 0; R.T = T; R.q = q; R.go = (b, dt) => { R.D = 99; R.me = ph.g.at; R.T -= dt; if (R.P.length - R.i < 2) R.P.push([q.x, q.z]); if (hyp(q.x - b.x, q.z - b.z) < 13) R.in = 1; if (R.in) R.out = 1; }; R.vt = () => cl((R.P.length - R.i) * 6.2 / Math.max(3, R.T) * 1.18, 7, 25); return b; }
+/* out of the game: drives on by itself until nobody sees it, then it is gone */
+export function release(ph, b) { const R = b.fl; if (!R || R.gone) return; R.gone = 1; R.out = 0; R.go = null; R.hold = 0; R.P = []; R.i = 0; const o = ph.tf.nearest(b.x, b.z), c = b.ctl; if (o) { R.e = o.e; R.d = o.e.ow || (o.o.tx * Math.sin(b.h) + o.o.tz * Math.cos(b.h) > 0 ? 1 : -1); } let s = 0; R.vt = () => 13; b.ctl = dt => { const v = ph.g.at; R.me = v; R.D = 120; c(dt); s += dt; const D = hyp(v.x - b.x, v.z - b.z); if (D > 60 && ph.tf.hid(b.x, b.z, 120) || D > 260 || s > 90 && D > 40) { b.ctl = null; b.dead = 1; ph.tf.cars = ph.tf.cars.filter(c => c != b); } }; }
+export const mark = b => ({ t: 'car', get x() { return b.x; }, get z() { return b.z; } });
+const OK = { one: 'rtmg', tour: 'rtg', get: 'rtg', frag: 'rmg', taxi: 'mg', hotl: 'mgt', dodg: 'tg', want: 't', pizza: 'g' };
+export class Thrill {
+  constructor(J) { this.J = J; this.g = J.g; this.hb = 0; }
+  get ph() { return this.J.ph; }
+  clear() { const J = this.J; if (this.b) { release(this.ph, this.b); this.b = null; } J.red = null; this.k = null; if (J.job) { J.job.ev = null; J.job.gold = 0; } }
+  /* the same target for a while: something may happen on this leg */
+  step(dt) { const J = this.J, Q = J.job, g = this.g, q = Q.L[Q.i], v = g.at, D = hyp(q.x - v.x, q.z - v.z); if (this.Q != Q) { this.Q = Q; this.leg = null; this.n = 0; }
+    /* the last seconds can be heard */
+    if ((this.hb -= dt) < 0) { const R = this.b?.fl, n = Q.T < 15 && !g.save.codes.zeit ? 1 - Q.T / 30 : this.k == 't' && R.D < 45 ? .75 - R.D / 120 : 0; this.hb = n ? 1.05 - n * .5 : .3; if (n) this.beat(.35 + n * .5); }
+    if (this.leg != q) { if (this.k && this.k != 't') this.done(0); this.leg = q; this.at = 3.5 + Math.random() * 4; this.off = ['pick', 'cust', 'pz', 'veh', 'boat'].includes(q.t); }
+    if (this.k) return this['s_' + this.k](dt, Q, q, v, D); if (this.off || g.foot?.on || v.boat || g.pol?.on || g.mob?.V) return; if ((this.at -= dt) > 0) return; this.at = 1e9; const key = OK[Q.pk || Q.k] || OK[Q.k]; if (!key || D < 190 || Q.T < 22 || this.n > 1 || !J.done.n || Math.random() > (this.n ? .45 : .85)) return; const C = [...key].filter(k => k != this.last && !(k == 't' && Q.mob && 0)); if (!C.length) return; const k = C[Math.random() * C.length | 0]; this.start(k, Q, q, v, D); }
+  start(k, Q, q, v, D) { const ok = this['b_' + k](Q, q, v, D); if (!ok) return 0; this.k = k; this.last = k; this.n++; this.t = 0; this.g.web?.count('act:ev_' + k); this.sting(); return 1; }
+  add(k, v) { const Q = this.J.job; (Q.bon ||= []).push([k, v]); Q.mul = (Q.mul || 1) + v; }
+  done(ok, k, v) { const J = this.J, g = this.g; if (ok) { this.add(k, v); g.snd.cash(); g.ui.toast(t(k) + ' +' + Math.round(v * 100) + ' %', 3); } this.clear(); }
+  /* ---------- a second courier */
+  b_r(Q, q, v) { const b = rival(this.ph, v, q, Q.T * .70); if (!b) return 0; this.b = b; this.J.red = [mark(b)]; const left = () => b.fl.in ? 0 : Math.max(0, (b.fl.P.length - b.fl.i) * 6); Q.ev = { c: 'r', nm: () => t('ev_r'), tx: () => f('ev_r2', { a: Math.round(left() / 10) * 10 }) }; this.g.story.hero('rv', .6); return 1; }
+  s_r(dt, Q, q, v) { const b = this.b, R = b.fl; if (R.in) { this.J.job.ev = null; this.g.ui.toast(t('ev_rl'), 3.4); this.g.snd.play('shutter', { g: .2, r: .6 }); this.J.red = null; this.b = null; setTimeout(() => this.J.tf.cars.includes(b) && release(this.ph, b), 3500); this.k = null; } else if (R.hp <= 0 && !R.in) this.done(1, 'bn_out', .3); }
+  /* ---------- a black car on the tail */
+  b_t(Q, q, v) { const b = hunter(this.ph, v); if (!b) return 0; this.b = b; this.far = 0; this.J.red = [mark(b)]; Q.ev = { c: 't', nm: () => t(this.g.mob?.on ? 'ev_td' : 'ev_t'), tx: () => f('ev_t2', { a: Math.round(Math.min(999, b.fl.D) / 10) * 10 }) }; this.g.story.hero('tl', .6); return 1; }
+  s_t(dt, Q, q, v, D) { const R = this.b.fl; this.t += dt; if (Q.T < 12 && R.D < 60) Q.T += dt * .5; this.far = R.D > 210 ? this.far + dt : 0; if (this.far > 5 || R.out || R.hp <= 0) return this.done(1, 'bn_off', .4); if (this.t > 95) this.clear(); }
+  /* ---------- the customer pays more if it is quick */
+  b_g(Q) { const x = Q.T * .58; Q.gold = Q.T - x; this.gt = x; Q.ev = { c: 'g', nm: () => t('ev_g'), tx: () => f('ev_g2', { a: mmss(Math.max(0, Q.T - Q.gold)) }) }; return 1; }
+  s_g(dt, Q) { if (Q.T <= Q.gold) { Q.gold = 0; Q.ev = null; this.k = null; this.g.ui.toast(t('ev_gl'), 2.6); } }
+  /* ---------- a new address */
+  b_m(Q, q, v, D) { const J = this.J, p = J.spot(v.x, v.z, 240, 620, 0); if (!p || hyp(p.x - q.x, p.z - q.z) < 120) return 0; const w0 = J.way?.L || D * 1.3, w = J.route(v.x, v.z, p.x, p.z); if (!w) return 0; const T = J.time(w, w.L); Object.assign(q, { x: p.x, z: p.z, y: J.W.track.y(p.x, p.z), n: this.ph.street(p) }); J.way = null; J.rt = 0; if (T > Q.T) { Q.T = T; Q.T0 = Math.max(Q.T0, T); } Q.len += Math.max(0, w.L - w0); this.add('bn_mv', .35); this.g.ui.msg(t('ev_m'), 2); this.g.ui.toast(f('ev_m2', { a: q.n }), 4.5); Q.ev = { c: 'm', nm: () => t('ev_m'), tx: () => '+35 %' }; this.mt = 7; this.g.story.hero('mv', .8); return 1; }
+  s_m(dt, Q) { if ((this.mt -= dt) < 0) { Q.ev = null; this.k = null; } }
+  /* the end of the job settles what is still open */
+  end(ok, Q) { if (ok && this.k) { if (this.k == 'r' && !this.b.fl.in) { (Q.bon ||= []).push(['bn_rv', .4]); Q.mul = (Q.mul || 1) + .4; } if (this.k == 'g' && Q.T > Q.gold) { (Q.bon ||= []).push(['bn_gd', .5]); Q.mul = (Q.mul || 1) + .5; } if (this.k == 't') { (Q.bon ||= []).push(['bn_tl', .25]); Q.mul = (Q.mul || 1) + .25; } } this.clear(); this.Q = null; this.leg = null; }
+  /* two dull beats of a heart */
+  beat(g) { const S = this.g.snd, c = S.c; if (!c || c.state != 'running') return; for (const [d, a] of [[0, 1], [.17, .7]]) { const T = c.currentTime + .02 + d, o = c.createOscillator(), q = c.createGain(); o.frequency.setValueAtTime(74, T); o.frequency.exponentialRampToValueAtTime(38, T + .13); q.gain.setValueAtTime(0, T); q.gain.linearRampToValueAtTime(g * a * .8, T + .012); q.gain.exponentialRampToValueAtTime(.001, T + .2); o.connect(q).connect(S.fx); o.start(T); o.stop(T + .22); } }
+  /* something is happening: a low swell */
+  sting() { const S = this.g.snd, c = S.c; if (!c || c.state != 'running') return; const T = c.currentTime + .03, l = c.createBiquadFilter(), q = c.createGain(); l.type = 'lowpass'; l.frequency.setValueAtTime(180, T); l.frequency.exponentialRampToValueAtTime(1500, T + .5); l.frequency.exponentialRampToValueAtTime(160, T + 1.5); q.gain.setValueAtTime(0, T); q.gain.linearRampToValueAtTime(.22, T + .45); q.gain.exponentialRampToValueAtTime(.001, T + 1.6); l.connect(q).connect(S.fx); for (const n of [55, 55.4, 82.5, 110.6]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = n; o.connect(l); o.start(T); o.stop(T + 1.65); } }
+}

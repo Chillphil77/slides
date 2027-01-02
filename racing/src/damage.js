@@ -1,11 +1,18 @@
 // Condition of the player's car: dents, loose parts, engine smoke and, in the open worlds, a total loss.
 import { t as u } from './text.js'; const cl = (x, a, b) => x < a ? a : x > b ? b : x;
+/* front, back, left, right */
+const zone = (x, z) => Math.abs(z) > Math.abs(x) * .9 ? z > 0 ? 0 : 1 : x > 0 ? 2 : 3;
 export class Damage {
   constructor(g, free) { this.g = g; this.free = free; this.reset(); }
-  reset() { if (this.g.me) this.g.me.v.flt = null; this.last = 0; this.lt = -9; this.tt = 0; this.hp = 1; this.z = [0, 0, 0, 0]; this.dead = 0; this.sm = 0; this.mf = 0; this.sh = -1; this.w = 0; }
+  reset() { if (this.g.me) this.g.me.v.flt = null; this.tt = this.tt || 0; this.hp = 1; this.z = [0, 0, 0, 0]; this.dead = 0; this.sm = 0; this.mf = 0; this.sh = -1; this.w = 0; }
   // i = closing speed in m/s at a point in the world; e = car that was hit
-  hit(e, i, x, z) { const s = e.s, sh = Math.sin(s.h), ch = Math.cos(s.h), dx = x - s.x, dz = z - s.z, lz = dx * sh + dz * ch, lx = dx * ch - dz * sh, W = e.geo.W, L = e.geo.L; const nw = this.tt - (e.dt0 ?? -9) > .4 || i > (e.di || 0) * 1.25; if (i > 2.2 && nw) { e.dt0 = this.tt; e.di = i; e.vis.dent?.(lx, .5 + Math.random() * .16, lz, (i - 1.4) * .021); }
-    if (!e.me || this.g.save.codes.ghost || this.dead) return; let d = i < 1.8 ? 0 : Math.pow(i - 1.4, 1.22) * .0052; const f = d; if (this.tt - this.lt < .55) d = Math.max(0, d - this.last); if (f > this.last || this.tt - this.lt >= .55) this.last = f; this.lt = this.tt; if (d < .002) return; const k = Math.abs(lz) / (L / 2) > Math.abs(lx) / (W / 2) * .9 ? lz > 0 ? 0 : 1 : lx > 0 ? 2 : 3; this.z[k] = Math.min(1, this.z[k] + d * 2.6); const q = this.hp; this.hp = Math.max(this.free ? 0 : .22, this.hp - d); if (i > (k == 0 ? 6.5 : 10) && nw) this.g.gls?.crack(i, k == 2 ? .9 : k == 3 ? -.9 : lx / W); this.debris(e, x, z, i); if (q > .45 && this.hp <= .45) this.g.ui.toast(u('smokes')); if (this.hp <= 0) this.kill(); }
+  hit(e, i, x, z) { const s = e.s, sh = Math.sin(s.h), ch = Math.cos(s.h), dx = x - s.x, dz = z - s.z, lz = dx * sh + dz * ch, lx = dx * ch - dz * sh, W = e.geo.W, L = e.geo.L; if (e.me && this.g.save.codes.ghost) return; const old = this.tt - (e.dt0 ?? -9) > .4, di = e.di || 0, nw = old || i > di * 1.25; if (!(i > 2.2 && nw)) return; e.dt0 = this.tt; e.di = i; e.vis.dent?.(lx, .5 + Math.random() * .16, lz, (i - 1.4) * .021);
+    /* every dent costs condition: what can be seen on the car and what the display says belong together */
+    if (!e.me || this.dead) return; const f = v => v < 1.8 ? 0 : Math.pow(v - 1.4, 1.22) * .0064, d = Math.max(.004, f(i) - (old ? 0 : f(di))); const k = zone(lx / W, lz / L); this.z[k] = Math.min(1, this.z[k] + d * 2.4); const q = this.hp; this.hp = Math.max(this.free ? 0 : .22, Math.min(this.hp - d, this.seen(e))); if (i > (k == 0 ? 6.5 : 10)) this.g.gls?.crack(i, k == 2 ? .9 : k == 3 ? -.9 : lx / W); this.debris(e, x, z, i); if (q > .45 && this.hp <= .45) this.g.ui.toast(u('smokes')); if (this.hp <= 0) this.kill(); }
+  /* the best condition a car with these dents can still have */
+  seen(e, k = .34) { return Math.max(.2, 1 - (e.vis.u.uDn.value.reduce((a, d) => a + d.w, 0)) * k); }
+  /* somebody takes over a car that has already been hit */
+  read(e, hp = 1) { const D = e.vis.u.uDn.value; this.hp = Math.min(hp, this.seen(e, D.filter(d => d.w > .01).length < 2 ? .9 : .34)); for (const d of D) if (d.w > .01) { const k = zone(d.x / e.geo.W, d.z / e.geo.L); this.z[k] = Math.min(1, this.z[k] + d.w * 1.6); } }
   debris(e, x, z, i) { const X = this.g.fx, n = Math.min(16, i * 1.1) | 0, c = e.vis.u.uCol.value, v = e.v; if (i < 3) return; for (let j = 0; j < n; j++) { const g = j % 3; X.mud(x, v.y + .3 + Math.random() * .5, z, v.vx * .4 + (Math.random() - .5) * 7, 1.5 + Math.random() * 3.5, v.vz * .4 + (Math.random() - .5) * 7, .03 + Math.random() * .06, g == 0 ? [c.r, c.g, c.b] : g == 1 ? [.05, .05, .055] : [.6, .68, .7]); } }
   kill() { const g = this.g, v = g.me.v; this.dead = 1; this.dt = 0; v.pw = 0; g.shake = .5; g.snd.play('pops', { g: .7, r: .6 }); g.snd.play('crash', { g: .8, r: .55 }); g.trk?.crash(); g.ui.msg(u('total'), 3); }
   fix() { const g = this.g; if (!g.me) return; this.reset(); g.me.v.pw = 1; g.me.vis.heal?.(); g.gls?.reset(1); g.ui.total(0); g.snd.play('start', { g: .7 }); g.ui.toast(u('fixed')); }
