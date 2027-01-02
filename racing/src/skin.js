@@ -1,0 +1,3 @@
+// light goes a little way through skin: softer, redder edge between light and shade. k = name of the skin mask in the shader
+import { ShaderChunk } from 'three';
+export const SSS = k => ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', `vec3 irradiance = dotNL * directLight.color; vec3 hWr=vec3(0.); { float q=dot(geometryNormal,directLight.direction); vec3 w=vec3(.34,.13,.07); vec3 f=max(vec3(q)+w,0.)/(1.+w); hWr=max(f*f*(1.+w*.4)-dotNL,0.)*${k}*directLight.color; }`).replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert', 'reflectedLight.directDiffuse += (irradiance + hWr) * BRDF_Lambert');
