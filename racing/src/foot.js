@@ -12,7 +12,7 @@ export class Foot {
   dark() { const W = this.W; return !!(W.night || W.C.lamp > .3); }
   get lit() { return this.on && !this.rd.on && !this.g.ins?.on && !this.sw.busy && (this.lp ?? this.dark()); }
   // a hop, higher and further out of a run; on the skateboard the board comes along
-  jump() { if (!this.on || this.rd.on || this.g.ins?.on || this.fall || this.sw.busy || this.g.pol?.cine || this.jy > 0 || this.jv) return; this.jv = 3.5 + Math.min(5, this.speed) * .16; this.jy = .001; this.js = this.speed; this.snd('step'); }
+  jump() { if (this.g.hst?.dr) return this.g.hst.press(); if (!this.on || this.rd.on || this.g.ins?.on || this.fall || this.sw.busy || this.g.pol?.cine || this.jy > 0 || this.jv) return; this.jv = 3.5 + Math.min(5, this.speed) * .16; this.jy = .001; this.js = this.speed; this.snd('step'); }
   hop(dt) { const p = this.p; if (!this.jv && !(this.jy > 0)) { p.jc = Math.max(0, (p.jc || 0) - dt * 7); return; } this.jv -= 11.5 * dt; this.jy += this.jv * dt; p.jc = Math.min(1, (p.jc || 0) + dt * 8); if (this.jy <= 0) { this.jy = this.jv = 0; this.snd('step'); this.g.snd.thump?.(.28); for (let i = 0; i < 3; i++) this.g.fx?.dust?.(this.x, this.y, this.z, .25, 0, 0, [.6, .57, .53]); } }
   lamp() { this.lp = !this.lit; this.click(); }
   // dragging anywhere outside the buttons turns the view

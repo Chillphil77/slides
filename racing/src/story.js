@@ -34,7 +34,7 @@ export class Story {
   // ---------- voices: speaks and shows the line, returns how long it takes
   async talk(sp, k, name, me, d = 0) { const g = this.g, S = g.snd, l = VO[sp]?.[k]; if (!l) return 0; const n = `pol_${sp}_${k}_${lang() ? 'en' : 'de'}`, W = g.world; this.on = (this.on || 0) + 1; try { if (d) await nap(d); const b = await S.load(n).catch(() => null), s = b?.duration || L(l).length * .062 + .6; if (g.world != W || g.state == 'load') return 0; S.duck(s + .2); S.play(n, { out: S.vo, g: sp == 'ca' || sp == 'cr' ? 1 : .95 }); g.ui.dlg(name, L(l), s + .35, me); await nap(s + .15); return s; } finally { this.on--; } }
   hero(k, d) { const h = this.h; return h ? this.talk(h == 'g' ? 'ru' : 'ni', k, HEROES[h].n, 1, d) : Promise.resolve(0); }
-  caller(k, d) { return this.talk(this.h == 'g' ? 'cr' : 'ca', k, L(X.unk), 0, d); }
+  caller(k, d) { return this.talk(VO.hb[k] ? 'hb' : this.h == 'g' ? 'cr' : 'ca', k, L(X.unk), 0, d); }
   // one-liners: never twice in a row, never over somebody else
   say(ev, { d = 0, p = 1, cd = 75 } = {}) { if (!this.h || Math.random() > p) return; const now = performance.now() / 1000; if (now < (this.cd[ev] || 0) || now < this.cg) return; this.cd[ev] = now + cd; this.q = { k: pick((ALT[ev] || [ev]).filter(k => k != 'crash2' || this.g.world?.free)), at: this.T + d, end: this.T + d + 6 }; }
   // ---------- while driving
@@ -51,7 +51,7 @@ export class Story {
   by() { return { from: L(X.unk), ic: '?', col: '#3a3f47' }; }
   // ordinary jobs: often he calls, sometimes he only writes
   dress(M) { const V = { parc: ['parc', 'box', 'frag'], want: M.kd == 'moto' ? ['bike'] : ['want'], taxi: ['taxi'], bhot: ['hot'], ill: ['race'] }[M.k], n = this.n = (this.n || 0) + 1; return V && (n % 2 || Math.random() < .3) ? { ...M, ...this.by(), vo: pick(V) } : M; }
-  mission(M, J) { const e = J.end, g = this.g; J.end = ok => { e?.(ok); if (M.st != null && ok) setTimeout(() => this.won(M.st), 3800); else if (M.vo && !g.dmg.dead) this.caller(ok ? 'ok' : 'bad', 2.4); }; }
+  mission(M, J) { const e = J.end, g = this.g; J.end = ok => { e?.(ok); if (M.st != null && ok) setTimeout(() => this.won(M.st), 3800); else if (M.vo && !g.dmg.dead) this.caller(ok ? M.k == 'bank' ? 'bkok' : 'ok' : 'bad', 2.4); }; }
   // ---------- a call: rings, can be taken or pushed away
   ring(M, cb) { const g = this.g, ui = g.ui; let e = $('#cll'); if (!e) { e = document.createElement('div'); e.id = 'cll'; ui.root.append(e); addEventListener('keydown', v => { if (!this.cb || v.repeat || v.target.tagName == 'INPUT') return; if (v.code == 'KeyJ') this.take(1); if (v.code == 'KeyK') this.take(0); }); } this.cb = cb; const ic = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.500 2.900 3.700 5.100 6.600 6.600l2.200-2.200c.3-.3.7-.4 1-.2 1.100.4 2.300.6 3.600.6.600 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.300.2 2.500.6 3.600.1.3 0 .7-.2 1z"/></svg>';
     e.className = ''; e.innerHTML = `<u style="background:${M.col}">${esc(M.ic)}</u><div><b>${esc(M.from)}</b><small>${esc(M.sub || L(X.rings))}</small></div><button data-v="0" aria-label="${L(X.no)}">${ic}<i>K</i></button><button data-v="1" aria-label="${L(X.yes)}">${ic}<i>J</i></button>`; e.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', v => { v.preventDefault(); v.stopPropagation(); this.take(+b.dataset.v); })); void e.offsetWidth; e.classList.add('on'); this.tone(1); }
